@@ -11,7 +11,9 @@ public enum Behavior {
     /** Insecto volador: pasa el tiempo posado y despega cuando algo cambia (mosca). */
     FLYER("flyer"),
     /** Insecto saltador de suelo y paredes rugosas: posado, camina, salta y, de noche, canta (grillo). */
-    HOPPER("hopper");
+    HOPPER("hopper"),
+    /** Mariposa: vuelo con aleteo y planeo, flores, sol, charcos, refugio y cortejo en espiral. */
+    BUTTERFLY("butterfly");
 
     private final String id;
 

@@ -6,6 +6,8 @@
   "species.tinywildlife.cricket": "Cricket",
   "species.tinywildlife.cave_cricket": "Cave cricket",
   "species.tinywildlife.grasshopper": "Grasshopper",
+  "species.tinywildlife.butterfly": "Butterfly",
+  "command.tinywildlife.unknown_variety": "Variedad desconocida: %1$s",
   "command.tinywildlife.summoned": "Se colocaron %1$s de %2$s.",
   "command.tinywildlife.cleared": "Se quitaron %1$s entidades.",
   "command.tinywildlife.unknown_species": "Especie desconocida: %1$s",

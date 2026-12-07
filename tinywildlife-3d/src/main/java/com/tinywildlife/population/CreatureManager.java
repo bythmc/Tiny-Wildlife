@@ -2,6 +2,7 @@ package com.tinywildlife.population;
 
 import com.tinywildlife.config.ClientConfig;
 import com.tinywildlife.creature.Brains;
+import com.tinywildlife.creature.ButterflyCourtship;
 import com.tinywildlife.creature.Creature;
 import com.tinywildlife.creature.GroundProbe;
 import com.tinywildlife.creature.Lattice;
@@ -10,6 +11,7 @@ import com.tinywildlife.creature.SandFx;
 import com.tinywildlife.creature.Surfaces;
 import com.tinywildlife.ecology.SpeciesDef;
 import com.tinywildlife.ecology.SpeciesRegistry;
+import com.tinywildlife.ecology.VarietyDef;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -72,6 +74,11 @@ public final class CreatureManager {
     }
 
     public int summon(SpeciesDef species, int amount) {
+        return summon(species, null, amount);
+    }
+
+    /** Con variety distinto de null, todas salen de esa variedad (el comando ya valido que exista). */
+    public int summon(SpeciesDef species, VarietyDef variety, int amount) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (mc.level == null || player == null) {
@@ -79,7 +86,7 @@ public final class CreatureManager {
         }
         bind(mc.level);
         sense.update(player);
-        return director.summon(this, mc.level, player, sense, species, amount);
+        return director.summon(this, mc.level, player, sense, species, variety, amount);
     }
 
     public void tick(Minecraft mc) {
@@ -100,6 +107,7 @@ public final class CreatureManager {
 
         sense.update(player);
         grid.rebuild(creatures);
+        ButterflyCourtship.tick(creatures, grid, current);
         director.tick(this, current, player, sense);
 
         float rain = current.getRainLevel(1f);
@@ -160,6 +168,7 @@ public final class CreatureManager {
         if (current != level || generation != speciesGeneration) {
             creatures.clear();
             SandFx.INSTANCE.clear();
+            ButterflyCourtship.reset();
             director.reset();
             level = current;
             speciesGeneration = generation;

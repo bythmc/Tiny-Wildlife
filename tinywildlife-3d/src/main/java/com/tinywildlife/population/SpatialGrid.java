@@ -185,6 +185,40 @@ public final class SpatialGrid {
         return best;
     }
 
+    /**
+     * Llena out con las de esa especie a radius en 3D (hasta out.length) y devuelve cuantas. Sin asignaciones: el arreglo lo pone
+     * quien pregunta y lo reutiliza.
+     */
+    public int collect(double x, double y, double z, double radius, SpeciesDef species, Creature[] out) {
+        double radiusSq = radius * radius;
+        int found = 0;
+        int minCellX = Mth.floor(x - radius) >> CELL_SHIFT;
+        int maxCellX = Mth.floor(x + radius) >> CELL_SHIFT;
+        int minCellZ = Mth.floor(z - radius) >> CELL_SHIFT;
+        int maxCellZ = Mth.floor(z + radius) >> CELL_SHIFT;
+        for (int cx = minCellX; cx <= maxCellX; cx++) {
+            for (int cz = minCellZ; cz <= maxCellZ; cz++) {
+                ArrayList<Creature> cell = cells.get(key(cx, cz));
+                if (cell == null) {
+                    continue;
+                }
+                for (int i = 0; i < cell.size() && found < out.length; i++) {
+                    Creature c = cell.get(i);
+                    if (c.species != species) {
+                        continue;
+                    }
+                    double dx = c.x - x;
+                    double dy = c.y - y;
+                    double dz = c.z - z;
+                    if (dx * dx + dy * dy + dz * dz <= radiusSq) {
+                        out[found++] = c;
+                    }
+                }
+            }
+        }
+        return found;
+    }
+
     private static long key(int cellX, int cellZ) {
         return ((long) cellX << 32) | (cellZ & 0xFFFFFFFFL);
     }

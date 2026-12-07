@@ -17,6 +17,7 @@ public final class Brains {
             case AMBUSHER -> AmbusherBrain.start(c);
             case FLYER -> FlyBrain.start(c);
             case HOPPER -> HopperBrain.start(c);
+            case BUTTERFLY -> ButterflyBrain.start(c);
         }
     }
 
@@ -33,6 +34,7 @@ public final class Brains {
             case AMBUSHER -> AmbusherBrain.tick(c, level, player, activity, probe, lattice);
             case FLYER -> FlyBrain.tick(c, level, player, activity, probe, lattice);
             case HOPPER -> HopperBrain.tick(c, level, player, activity, probe, lattice);
+            case BUTTERFLY -> ButterflyBrain.tick(c, level, player, activity, probe, lattice);
         }
     }
 }

@@ -154,6 +154,11 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
         if (varieties.isEmpty()) {
             throw new JsonParseException("la especie necesita al menos una variedad");
         }
+        SpeciesDef.Butterfly butterfly = root.has("butterfly")
+                ? parseButterfly(GsonHelper.getAsJsonObject(root, "butterfly"), varieties) : null;
+        if ((behavior == Behavior.BUTTERFLY) != (butterfly != null)) {
+            throw new JsonParseException("butterfly es obligatorio con behavior butterfly y solo sirve con ese");
+        }
 
         return new SpeciesDef(
                 id,
@@ -172,8 +177,117 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
                 ambush,
                 flyer,
                 hopper,
+                butterfly,
                 root.has("prey") && GsonHelper.getAsBoolean(root, "prey"),
                 List.copyOf(varieties));
+    }
+
+    private static SpeciesDef.Butterfly parseButterfly(JsonObject json, List<VarietyDef> varieties) {
+        JsonObject f = GsonHelper.getAsJsonObject(json, "flight");
+        int[] zigzagTicks = intPair(f, "zigzag_ticks");
+        float[] collisionTurn = floatPair(f, "collision_turn");
+        int[] fleeTicks = intPair(f, "flee_ticks");
+        SpeciesDef.ButterflyFlight flight = new SpeciesDef.ButterflyFlight(
+                positive(f, "turn_max"), fraction(f, "speed_smoothing"), zigzagTicks[0], zigzagTicks[1],
+                positive(f, "zigzag"), fraction(f, "pulse"), collisionTurn[0], collisionTurn[1],
+                positive(f, "flee_speed_factor"), positive(f, "flee_zigzag"), fleeTicks[0], fleeTicks[1]);
+
+        JsonObject w = GsonHelper.getAsJsonObject(json, "wings");
+        float up = GsonHelper.getAsFloat(w, "up");
+        float down = GsonHelper.getAsFloat(w, "down");
+        if (up <= down) {
+            throw new JsonParseException("wings: up tiene que superar a down");
+        }
+        SpeciesDef.ButterflyWings wings = new SpeciesDef.ButterflyWings(up, down, fraction(w, "downstroke"),
+                GsonHelper.getAsFloat(w, "glide"), GsonHelper.getAsFloat(w, "rest"), GsonHelper.getAsFloat(w, "bask"),
+                fraction(w, "outer_lag"), fraction(w, "hind_lag"), fraction(w, "amplitude_jitter"),
+                GsonHelper.getAsFloat(w, "asymmetry"), GsonHelper.getAsFloat(w, "sweep"), fraction(w, "freq_smoothing"),
+                positive(w, "feed_freq"), positive(w, "feed_amplitude"));
+
+        JsonObject d = GsonHelper.getAsJsonObject(json, "diet");
+        List<String> flowers = strings(d, "flowers");
+        List<String> fruit = strings(d, "fruit");
+        if (flowers.isEmpty() || fruit.isEmpty()) {
+            // Una lista vacia de Matchers es "todo vale": la mariposa comeria piedra.
+            throw new JsonParseException("diet: flowers y fruit no pueden estar vacias");
+        }
+        List<String> fruitRoost = strings(d, "fruit_roost");
+        int[] feed = intPair(d, "feed_ticks");
+        int[] fruitFeed = intPair(d, "fruit_feed_ticks");
+        int samples = GsonHelper.getAsInt(d, "samples");
+        int memory = GsonHelper.getAsInt(d, "memory");
+        if (samples < 1 || memory < 0) {
+            throw new JsonParseException("diet: samples desde 1 y memory desde 0");
+        }
+        SpeciesDef.Diet diet = new SpeciesDef.Diet(Matchers.blocks(flowers), Matchers.blocks(fruit),
+                fruitRoost.isEmpty() ? state -> false : Matchers.blocks(fruitRoost),
+                samples, positive(d, "radius"), memory, feed[0], feed[1], fruitFeed[0], fruitFeed[1]);
+
+        JsonObject h = GsonHelper.getAsJsonObject(json, "warmth");
+        float[] spawnWarmth = floatPair(h, "spawn");
+        int skyLight = GsonHelper.getAsInt(h, "sky_light");
+        if (spawnWarmth[1] > 1f || skyLight < 0 || skyLight > 15) {
+            throw new JsonParseException("warmth: spawn hasta 1 y sky_light de 0 a 15");
+        }
+        SpeciesDef.Warmth warmth = new SpeciesDef.Warmth(positive(h, "sun_gain"), positive(h, "shade_loss"),
+                positive(h, "cold_factor"), fraction(h, "fly_min"), spawnWarmth[0], spawnWarmth[1], skyLight);
+
+        JsonObject c = GsonHelper.getAsJsonObject(json, "courtship");
+        float[] rise = floatPair(c, "rise");
+        int[] courtTicks = intPair(c, "ticks");
+        int checkTicks = GsonHelper.getAsInt(c, "check_ticks");
+        int maxPairs = GsonHelper.getAsInt(c, "max_pairs");
+        if (checkTicks < 1 || maxPairs < 0) {
+            throw new JsonParseException("courtship: check_ticks desde 1 y max_pairs desde 0");
+        }
+        SpeciesDef.Courtship courtship = new SpeciesDef.Courtship(checkTicks, fraction(c, "chance"),
+                positive(c, "partner_radius"), positive(c, "helix_radius"), positive(c, "spin"), rise[0], rise[1],
+                courtTicks[0], courtTicks[1], fraction(c, "min_warmth"), maxPairs, positive(c, "freq_factor"),
+                positive(c, "join_radius"));
+
+        JsonObject v = GsonHelper.getAsJsonObject(json, "varieties");
+        Map<String, SpeciesDef.ButterflyVariety> table = new LinkedHashMap<>();
+        for (VarietyDef variety : varieties) {
+            if (!v.has(variety.id())) {
+                throw new JsonParseException("butterfly.varieties no tiene la variedad " + variety.id());
+            }
+            JsonObject row = GsonHelper.getAsJsonObject(v, variety.id());
+            float[] altitude = floatPair(row, "altitude");
+            float[] flap = floatPair(row, "flap_hz");
+            String dietName = GsonHelper.getAsString(row, "diet");
+            if (!dietName.equals("flowers") && !dietName.equals("fruit")) {
+                throw new JsonParseException("diet de variedad espera flowers o fruit: " + dietName);
+            }
+            float span = positive(row, "span");
+            if (span <= 0.2f) {
+                // El largo del ala sale de (span - 0.2) / 2: con menos no queda ala.
+                throw new JsonParseException("span tiene que superar 0.2");
+            }
+            table.put(variety.id(), new SpeciesDef.ButterflyVariety(span, positive(row, "cruise"), altitude[0], altitude[1],
+                    flap[0], flap[1], fraction(row, "glide"), dietName.equals("fruit"),
+                    GsonHelper.getAsFloat(row, "min_temperature")));
+        }
+        if (table.size() != v.size()) {
+            throw new JsonParseException("butterfly.varieties tiene variedades que no estan en varieties");
+        }
+        return new SpeciesDef.Butterfly(flight, wings, diet, warmth, courtship, positive(json, "alert_run_radius"),
+                Map.copyOf(table));
+    }
+
+    private static float positive(JsonObject json, String key) {
+        float value = GsonHelper.getAsFloat(json, key);
+        if (value <= 0f) {
+            throw new JsonParseException(key + " tiene que ser mayor que 0");
+        }
+        return value;
+    }
+
+    private static float fraction(JsonObject json, String key) {
+        float value = GsonHelper.getAsFloat(json, key);
+        if (value < 0f || value > 1f) {
+            throw new JsonParseException(key + " va de 0 a 1");
+        }
+        return value;
     }
 
     private static SpeciesDef.Ambush parseAmbush(JsonObject json) {

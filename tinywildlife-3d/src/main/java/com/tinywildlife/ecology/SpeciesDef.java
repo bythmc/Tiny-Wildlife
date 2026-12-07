@@ -31,8 +31,66 @@ public record SpeciesDef(
         Ambush ambush,
         Flyer flyer,
         Hopper hopper,
+        Butterfly butterfly,
         boolean prey,
         List<VarietyDef> varieties) {
+
+    /**
+     * Mariposa (behavior butterfly; null en el resto). flight: vuelo comun; wings: angulos del aleteo; diet: que busca y cuanto come;
+     * warmth: calor corporal; courtship: el cortejo en espiral; alertRunRadius: radio de alerta con el jugador corriendo. varieties:
+     * los datos de la tabla del documento por id de variedad (cada variedad del JSON tiene la suya).
+     */
+    public record Butterfly(ButterflyFlight flight, ButterflyWings wings, Diet diet, Warmth warmth, Courtship courtship,
+                            float alertRunRadius, java.util.Map<String, ButterflyVariety> varieties) {
+    }
+
+    /**
+     * turnMax: giro maximo por tick (rad). speedSmoothing: suavizado de la velocidad. zigzag: desvio (rad) que se sortea cada
+     * zigzagMin..zigzagMax ticks. pulse: impulso (fraccion) con la fase del aleteo. collisionTurn: giro al chocar (rad). flee: factor
+     * de velocidad, zigzag (rad) y duracion de la huida.
+     */
+    public record ButterflyFlight(float turnMax, float speedSmoothing, int zigzagMin, int zigzagMax, float zigzag, float pulse,
+                                  float collisionTurnMin, float collisionTurnMax, float fleeFactor, float fleeZigzag,
+                                  int fleeMin, int fleeMax) {
+    }
+
+    /**
+     * Angulos (rad, positivo = arriba): up y down del golpe, downstroke (fraccion del ciclo que dura la bajada), glide (V del planeo),
+     * rest (cerradas), bask (planas al sol). outerLag y hindLag: atraso (ciclos) de la franja exterior y de las traseras.
+     * amplitudeJitter (fraccion), asymmetry (rad) y sweep (rad): variacion golpe a golpe. freqSmoothing: suavizado del cambio de
+     * frecuencia por tick. feedFreq y feedAmplitude: factores posada en flor.
+     */
+    public record ButterflyWings(float up, float down, float downstroke, float glide, float rest, float bask, float outerLag,
+                                 float hindLag, float amplitudeJitter, float asymmetry, float sweep, float freqSmoothing,
+                                 float feedFreq, float feedAmplitude) {
+    }
+
+    /** Dieta: flores, fruta (morfo) y donde se posa la frutera sin objetivo. samples al azar en radius; memory destinos recordados. */
+    public record Diet(Predicate<BlockState> flowers, Predicate<BlockState> fruit, Predicate<BlockState> fruitRoost,
+                       int samples, float radius, int memory, int feedMin, int feedMax, int fruitFeedMin, int fruitFeedMax) {
+    }
+
+    /** Calor por tick: gana sunGain posada al sol, pierde shadeLoss (por coldFactor si el bioma es frio); vuela con mas de flyMin. */
+    public record Warmth(float sunGain, float shadeLoss, float coldFactor, float flyMin, float spawnMin, float spawnMax,
+                         int skyLight) {
+    }
+
+    /**
+     * Cortejo: chequeo cada checkTicks con chance; pareja a partnerRadius; helice de helixRadius girando spin rad/tick; sube
+     * rise bloques en ticks; minWarmth; maxPairs activos; freqFactor del aleteo; un segundo macho se suma a joinRadius.
+     */
+    public record Courtship(int checkTicks, float chance, float partnerRadius, float helixRadius, float spin, float riseMin,
+                            float riseMax, int ticksMin, int ticksMax, float minWarmth, int maxPairs, float freqFactor,
+                            float joinRadius) {
+    }
+
+    /**
+     * Una fila de la tabla: envergadura (S), crucero (bloques/tick), altura sobre el suelo (bloques), aleteo (Hz), planeo
+     * (probabilidad relativa), dieta de fruta y temperatura minima del bioma.
+     */
+    public record ButterflyVariety(float span, float cruise, float altitudeMin, float altitudeMax, float flapMin, float flapMax,
+                                   float glide, boolean fruit, float minTemperature) {
+    }
 
     public record Spawn(
             float weight,

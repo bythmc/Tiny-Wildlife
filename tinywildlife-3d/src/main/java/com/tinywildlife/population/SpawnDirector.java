@@ -68,6 +68,9 @@ final class SpawnDirector {
     private final CaveSpawner caves = new CaveSpawner(this);
     private final FlyerSpawner flyers = new FlyerSpawner(this);
     private final HopperSpawner hoppers = new HopperSpawner(this);
+    private final ButterflySpawner butterflies = new ButterflySpawner(this);
+    /** Variedad que pidio el comando summon (null fuera del comando o sin variedad). */
+    private VarietyDef forcedVariety;
     private int cooldown = INITIAL_COOLDOWN_TICKS;
     private int nextSerial;
 
@@ -115,6 +118,8 @@ final class SpawnDirector {
             groundMiss = false;
             boolean placed = cave
                     ? caves.tryNatural(manager, level, player, sense, species)
+                    : species.butterfly() != null
+                            ? butterflies.tryNatural(manager, level, player, sense, species, activity)
                     : species.flyer() != null
                             ? flyers.tryNatural(manager, level, player, sense, species, activity)
                             : species.hopper() != null
@@ -134,7 +139,17 @@ final class SpawnDirector {
 
     /** Para el comando: coloca hasta "amount" entidades delante del jugador, sin las reglas de aparicion natural. */
     int summon(CreatureManager manager, Level level, LocalPlayer player, PlayerSense sense,
-               SpeciesDef species, int amount) {
+               SpeciesDef species, VarietyDef variety, int amount) {
+        forcedVariety = variety;
+        try {
+            return summonPlaced(manager, level, player, sense, species, amount);
+        } finally {
+            forcedVariety = null;
+        }
+    }
+
+    private int summonPlaced(CreatureManager manager, Level level, LocalPlayer player, PlayerSense sense,
+                             SpeciesDef species, int amount) {
         if (species.cave() != null) {
             return caves.summon(manager, level, player, sense, species, amount);
         }
@@ -318,6 +333,9 @@ final class SpawnDirector {
 
     /** Todas las variedades pueden salir en cualquier lado; las que encajan con el bioma y el suelo, mas seguido. */
     VarietyDef chooseVariety(SpeciesDef species, Holder<Biome> biome, BlockState ground) {
+        if (forcedVariety != null) {
+            return forcedVariety;
+        }
         List<VarietyDef> all = species.varieties();
         float total = 0f;
         for (int i = 0; i < all.size(); i++) {

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.tinywildlife.config.ClientConfig;
 import com.tinywildlife.creature.Anatomy;
 import com.tinywildlife.creature.Behavior;
+import com.tinywildlife.creature.ButterflyAnatomy;
 import com.tinywildlife.creature.CaveCricketAnatomy;
 import com.tinywildlife.creature.Creature;
 import com.tinywildlife.creature.CricketAnatomy;
@@ -37,6 +38,8 @@ public final class InsectRenderer {
     private static final float CAVE_CRICKET_CULL_MARGIN = 4.0f;
     /** Saltamontes: antenas de 0.5 S, alas abiertas de 0.75 S de envergadura y patas traseras estiradas en el salto. */
     private static final float GRASSHOPPER_CULL_MARGIN = 1.9f;
+    /** Mariposa: media envergadura de la morfo (3.6 / 2 S) mas las antenas; desde el centro del torax. */
+    private static final float BUTTERFLY_CULL_MARGIN = 2.2f;
     /** Por cada visible: x, y, z del cuerpo dibujado (relativos a la camara), distancia, y x, y, z logicos (para la sombra). */
     private static final int STRIDE = 7;
     private static final int INITIAL_CAPACITY = 64;
@@ -67,6 +70,10 @@ public final class InsectRenderer {
 
     public static InsectRenderer forCaveCrickets() {
         return new InsectRenderer(Behavior.HOPPER, new CaveCricketModel(), CaveCricketAnatomy.SPEC, CAVE_CRICKET_CULL_MARGIN);
+    }
+
+    public static InsectRenderer forButterflies() {
+        return new InsectRenderer(Behavior.BUTTERFLY, new ButterflyModel(), ButterflyAnatomy.SPEC, BUTTERFLY_CULL_MARGIN);
     }
 
     public static InsectRenderer forGrasshoppers() {

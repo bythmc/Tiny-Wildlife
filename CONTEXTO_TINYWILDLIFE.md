@@ -22,7 +22,7 @@ Mod cliente Forge 1.20.1, id `tinywildlife`. Leer ESTE archivo primero. Objetivo
 | `tools/<especie>/` | pipeline de arte (Python) | crear o rehacer arte |
 | `tools/<especie>_sonido/` | síntesis de `.ogg` | crear o rehacer sonidos |
 | `PENDIENTES.md` | pendientes y cambios por versión (grande: leer solo la sección necesaria) | revisar estado |
-| `PENDIENTES_SALTAMONTES.md`, `PENDIENTES_GRILLO.md`, `PRUEBAS_MOSCA.md` | notas por especie | trabajar esa especie |
+| `PENDIENTES_SALTAMONTES.md`, `PENDIENTES_GRILLO.md`, `PRUEBAS_MOSCA.md`, `PENDIENTES_<ID>.md`, `SIMULACION_<ID>.md` | notas por especie | trabajar esa especie |
 | `CONTEXTO_GRILLO.md` (raíz) | reglas y diseño del grillo | trabajar hoppers |
 | `build.bat` / `build.ps1` / `build.gradle` | compilar (Windows; descarga JDK 17 y Gradle) | compilar |
 
@@ -36,8 +36,9 @@ Mod cliente Forge 1.20.1, id `tinywildlife`. Leer ESTE archivo primero. Objetivo
 | `cricket` | hopper | cricket | `tools/cricket/`, `tools/cricket_sonido/` |
 | `grasshopper` | hopper | grasshopper | `tools/grasshopper/`, `tools/grasshopper_sonido/` |
 | `cave_cricket` | hopper | cave_cricket | `tools/cricket/cueva_colores.py` |
+| `butterfly` | butterfly | butterfly | `tools/butterfly/arte.py` (alas a color, `ButterflyAtlasRects` generado) |
 
-Versión actual: 0.1.60-grillo-cueva (grillo de cueva completo, F4 hecha). Nada se compiló contra Minecraft: todo "no probado" hasta confirmar en juego.
+Versión actual: 0.1.61-mariposa (mariposa F1-F4; notas en `PENDIENTES_MARIPOSA.md`, `SIMULACION_MARIPOSA.md`). Compila contra Forge 47.3.0 (`build.ps1`; si la ruta es larga, compilar desde un junction corto); nada probado en juego.
 
 ## FLUJO PARA UN INSECTO NUEVO (modelo: saltamontes, el más reciente y completo)
 Copiar el patrón de `grasshopper`; reusar lo común, no duplicarlo.

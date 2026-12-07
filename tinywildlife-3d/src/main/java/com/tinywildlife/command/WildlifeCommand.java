@@ -2,6 +2,8 @@ package com.tinywildlife.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.tinywildlife.ecology.VarietyDef;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.tinywildlife.ecology.SpeciesDef;
@@ -34,6 +36,18 @@ public final class WildlifeCommand {
         return SharedSuggestionProvider.suggestResource(ids, builder);
     };
 
+    /** Variedades de la especie ya escrita en el comando (si existe). */
+    private static final SuggestionProvider<CommandSourceStack> VARIETY_IDS = (context, builder) -> {
+        SpeciesDef species = SpeciesRegistry.find(ResourceLocationArgument.getId(context, "entity"));
+        List<String> ids = new ArrayList<>();
+        if (species != null) {
+            for (VarietyDef v : species.varieties()) {
+                ids.add(v.id());
+            }
+        }
+        return SharedSuggestionProvider.suggest(ids, builder);
+    };
+
     private WildlifeCommand() {
     }
 
@@ -43,10 +57,19 @@ public final class WildlifeCommand {
                 .then(Commands.literal("summon")
                         .then(Commands.argument("entity", ResourceLocationArgument.id())
                                 .suggests(SPECIES_IDS)
-                                .executes(ctx -> summon(ctx, manager, webs, 1))
+                                .executes(ctx -> summon(ctx, manager, webs, null, 1))
+                                // amount va antes que variety: con "3" ganan los dos al parsear y brigadier se queda con el primero.
                                 .then(Commands.argument("amount", IntegerArgumentType.integer(1, MAX_SUMMON))
+                                        .executes(ctx -> summon(ctx, manager, webs, null,
+                                                IntegerArgumentType.getInteger(ctx, "amount"))))
+                                .then(Commands.argument("variety", StringArgumentType.word())
+                                        .suggests(VARIETY_IDS)
                                         .executes(ctx -> summon(ctx, manager, webs,
-                                                IntegerArgumentType.getInteger(ctx, "amount"))))))
+                                                StringArgumentType.getString(ctx, "variety"), 1))
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1, MAX_SUMMON))
+                                                .executes(ctx -> summon(ctx, manager, webs,
+                                                        StringArgumentType.getString(ctx, "variety"),
+                                                        IntegerArgumentType.getInteger(ctx, "amount")))))))
                 .then(Commands.literal("clear")
                         .executes(ctx -> clear(manager, webs, null))
                         .then(Commands.argument("entity", ResourceLocationArgument.id())
@@ -56,7 +79,7 @@ public final class WildlifeCommand {
     }
 
     private static int summon(CommandContext<CommandSourceStack> ctx, CreatureManager manager, WebManager webs,
-                              int amount) {
+                              String varietyId, int amount) {
         ResourceLocation id = ResourceLocationArgument.getId(ctx, "entity");
         if (WebManager.isWebId(id)) {
             return summonWeb(webs, amount);
@@ -66,7 +89,19 @@ public final class WildlifeCommand {
             say(Component.translatable("command.tinywildlife.unknown_species", id.toString()));
             return 0;
         }
-        int placed = manager.summon(species, amount);
+        VarietyDef variety = null;
+        if (varietyId != null) {
+            for (VarietyDef v : species.varieties()) {
+                if (v.id().equals(varietyId)) {
+                    variety = v;
+                }
+            }
+            if (variety == null) {
+                say(Component.translatable("command.tinywildlife.unknown_variety", varietyId));
+                return 0;
+            }
+        }
+        int placed = manager.summon(species, variety, amount);
         if (placed == 0) {
             say(Component.translatable(species.hang() != null
                     ? "command.tinywildlife.no_ceiling" : "command.tinywildlife.no_ground"));

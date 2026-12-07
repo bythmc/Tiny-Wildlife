@@ -24,6 +24,7 @@ public final class ClientHooks {
     private static final InsectRenderer CRICKET_RENDERER = InsectRenderer.forCrickets();
     private static final InsectRenderer CAVE_CRICKET_RENDERER = InsectRenderer.forCaveCrickets();
     private static final InsectRenderer GRASSHOPPER_RENDERER = InsectRenderer.forGrasshoppers();
+    private static final InsectRenderer BUTTERFLY_RENDERER = InsectRenderer.forButterflies();
     private static final WebManager WEBS = new WebManager();
     private static final WebRenderer WEB_RENDERER = new WebRenderer();
 
@@ -62,6 +63,7 @@ public final class ClientHooks {
         CRICKET_RENDERER.render(event, MANAGER);
         CAVE_CRICKET_RENDERER.render(event, MANAGER);
         GRASSHOPPER_RENDERER.render(event, MANAGER);
+        BUTTERFLY_RENDERER.render(event, MANAGER);
         WEB_RENDERER.render(event, WEBS);
     }
 

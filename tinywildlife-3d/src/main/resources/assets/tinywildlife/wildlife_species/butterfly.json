@@ -1,0 +1,147 @@
+{
+  "behavior": "butterfly",
+  "anatomy": "butterfly",
+  "body_length": 0.16,
+  "biomes": [],
+  "grounds": [],
+  "spawn": {
+    "weight": 1.0,
+    "local_radius": 24,
+    "local_cap": 6,
+    "min_spacing": 1.5,
+    "min_distance": 8,
+    "max_distance": 40,
+    "interval_ticks": 120
+  },
+  "activity": {
+    "dawn": 0.3,
+    "day": 1.0,
+    "dusk": 0.25,
+    "night": 0.0,
+    "rain": 0.0
+  },
+  "pace": {
+    "stalk_ticks": [60, 240],
+    "burst_ticks": [6, 24],
+    "pause_ticks": [8, 40],
+    "prowl_speed": 0.02,
+    "dash_speed": 0.1,
+    "flee_speed": 0.12,
+    "alert_radius": 4.0,
+    "panic_radius": 1.8
+  },
+  "climb": {
+    "chance": 0.0,
+    "flee_chance": 0.0,
+    "max_height": 0.0,
+    "ceiling": false,
+    "speed_factor": 1.0,
+    "surfaces": [],
+    "exclude": []
+  },
+  "butterfly": {
+    "flight": {
+      "turn_max": 0.25,
+      "speed_smoothing": 0.15,
+      "zigzag_ticks": [4, 12],
+      "zigzag": 0.5,
+      "pulse": 0.15,
+      "collision_turn": [0.8, 1.6],
+      "flee_speed_factor": 1.8,
+      "flee_zigzag": 0.9,
+      "flee_ticks": [40, 80]
+    },
+    "wings": {
+      "up": 1.1,
+      "down": -0.45,
+      "downstroke": 0.4,
+      "glide": 0.5,
+      "rest": 1.45,
+      "bask": 0.1,
+      "outer_lag": 0.12,
+      "hind_lag": 0.08,
+      "amplitude_jitter": 0.08,
+      "asymmetry": 0.03,
+      "sweep": 0.25,
+      "freq_smoothing": 0.2,
+      "feed_freq": 0.35,
+      "feed_amplitude": 0.5
+    },
+    "diet": {
+      "flowers": ["#minecraft:small_flowers", "#minecraft:tall_flowers"],
+      "fruit": ["minecraft:melon", "minecraft:cocoa", "minecraft:sweet_berry_bush"],
+      "fruit_roost": ["minecraft:jungle_leaves"],
+      "feed_ticks": [40, 160],
+      "fruit_feed_ticks": [100, 240],
+      "samples": 16,
+      "memory": 3,
+      "radius": 10
+    },
+    "warmth": {
+      "sun_gain": 0.004,
+      "shade_loss": 0.001,
+      "cold_factor": 2.0,
+      "fly_min": 0.35,
+      "spawn": [0.5, 1.0],
+      "sky_light": 12
+    },
+    "courtship": {
+      "check_ticks": 20,
+      "chance": 0.03,
+      "partner_radius": 6.0,
+      "helix_radius": 0.3,
+      "spin": 0.25,
+      "rise": [3.0, 5.0],
+      "ticks": [70, 120],
+      "min_warmth": 0.6,
+      "max_pairs": 2,
+      "freq_factor": 1.3,
+      "join_radius": 3.0
+    },
+    "alert_run_radius": 6.0,
+    "varieties": {
+      "monarch": {"span": 3.0, "cruise": 0.045, "altitude": [1.0, 3.0], "flap_hz": [5, 8], "glide": 0.35, "diet": "flowers", "min_temperature": 0.5},
+      "white": {"span": 2.6, "cruise": 0.065, "altitude": [0.4, 1.5], "flap_hz": [9, 12], "glide": 0.05, "diet": "flowers", "min_temperature": 0.3},
+      "blue_morpho": {"span": 3.6, "cruise": 0.05, "altitude": [1.5, 4.0], "flap_hz": [4, 7], "glide": 0.3, "diet": "fruit", "min_temperature": 0.8},
+      "swallowtail": {"span": 3.2, "cruise": 0.055, "altitude": [1.0, 3.5], "flap_hz": [6, 9], "glide": 0.25, "diet": "flowers", "min_temperature": 0.3},
+      "painted_lady": {"span": 2.8, "cruise": 0.07, "altitude": [0.5, 2.0], "flap_hz": [8, 11], "glide": 0.1, "diet": "flowers", "min_temperature": 0.0}
+    }
+  },
+  "varieties": [
+    {
+      "id": "monarch",
+      "tint": "#2A211C",
+      "size": [0.88, 1.12],
+      "weight": 1.0,
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:savanna", "minecraft:meadow", "minecraft:flower_forest"]
+    },
+    {
+      "id": "white",
+      "tint": "#3A3833",
+      "size": [0.88, 1.12],
+      "weight": 1.0,
+      "biomes": ["minecraft:plains", "minecraft:meadow", "minecraft:forest", "minecraft:birch_forest", "minecraft:flower_forest"]
+    },
+    {
+      "id": "blue_morpho",
+      "tint": "#2B2420",
+      "size": [0.88, 1.12],
+      "weight": 1.0,
+      "biomes": ["minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle"]
+    },
+    {
+      "id": "swallowtail",
+      "tint": "#24221E",
+      "size": [0.88, 1.12],
+      "weight": 1.0,
+      "biomes": ["minecraft:forest", "minecraft:birch_forest", "minecraft:flower_forest", "minecraft:taiga"]
+    },
+    {
+      "id": "painted_lady",
+      "tint": "#3A2E24",
+      "size": [0.88, 1.12],
+      "weight": 1.0,
+      "biomes": ["minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "minecraft:windswept_hills", "minecraft:meadow", "minecraft:grove"]
+    }
+  ]
+}
