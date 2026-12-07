@@ -74,5 +74,20 @@
       "tinywildlife:cave_cricket/land1",
       "tinywildlife:cave_cricket/land2"
     ]
+  },
+  "bumblebee.fly": {
+    "sounds": [
+      "tinywildlife:bumblebee/bumble_fly_01"
+    ]
+  },
+  "bumblebee.buzz": {
+    "sounds": [
+      "tinywildlife:bumblebee/bumble_buzz_01"
+    ]
+  },
+  "bumblebee.angry": {
+    "sounds": [
+      "tinywildlife:bumblebee/bumble_angry_01"
+    ]
   }
 }

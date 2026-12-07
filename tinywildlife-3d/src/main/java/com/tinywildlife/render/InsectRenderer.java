@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.tinywildlife.config.ClientConfig;
 import com.tinywildlife.creature.Anatomy;
 import com.tinywildlife.creature.Behavior;
+import com.tinywildlife.creature.BumblebeeAnatomy;
 import com.tinywildlife.creature.ButterflyAnatomy;
 import com.tinywildlife.creature.CaveCricketAnatomy;
 import com.tinywildlife.creature.Creature;
@@ -43,6 +44,8 @@ public final class InsectRenderer {
     private static final float BUTTERFLY_CULL_MARGIN = 2.2f;
     /** Polilla: media envergadura del atlas (4.6 / 2 S) y la cola de la luna; desde el centro del torax. */
     private static final float MOTH_CULL_MARGIN = 2.8f;
+    /** Abejorro: abanico de 0.75 S por lado mas el polen que cae (hasta ~0.6 bloques bajo la flor); desde el centro del torax. */
+    private static final float BUMBLEBEE_CULL_MARGIN = 3.0f;
     /** Por cada visible: x, y, z del cuerpo dibujado (relativos a la camara), distancia, y x, y, z logicos (para la sombra). */
     private static final int STRIDE = 7;
     private static final int INITIAL_CAPACITY = 64;
@@ -81,6 +84,10 @@ public final class InsectRenderer {
 
     public static InsectRenderer forMoths() {
         return new InsectRenderer(Behavior.MOTH, new MothModel(), MothAnatomy.SPEC, MOTH_CULL_MARGIN);
+    }
+
+    public static InsectRenderer forBumblebees() {
+        return new InsectRenderer(Behavior.BUMBLEBEE, new BumblebeeModel(), BumblebeeAnatomy.SPEC, BUMBLEBEE_CULL_MARGIN);
     }
 
     public static InsectRenderer forGrasshoppers() {

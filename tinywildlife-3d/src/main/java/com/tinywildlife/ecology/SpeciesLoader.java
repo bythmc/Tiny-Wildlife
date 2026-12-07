@@ -151,14 +151,20 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
             throw new JsonParseException("la especie necesita al menos una variedad");
         }
         boolean moth = behavior == Behavior.MOTH;
+        boolean bee = behavior == Behavior.BUMBLEBEE;
         SpeciesDef.Butterfly butterfly = root.has("butterfly")
-                ? parseButterfly(GsonHelper.getAsJsonObject(root, "butterfly"), varieties, moth) : null;
-        if ((behavior == Behavior.BUTTERFLY || moth) != (butterfly != null)) {
-            throw new JsonParseException("butterfly es obligatorio con behavior butterfly o moth y solo sirve con esos");
+                ? parseButterfly(GsonHelper.getAsJsonObject(root, "butterfly"), varieties, moth, moth || bee) : null;
+        if ((behavior == Behavior.BUTTERFLY || moth || bee) != (butterfly != null)) {
+            throw new JsonParseException("butterfly es obligatorio con behavior butterfly, moth o bumblebee y solo sirve con esos");
         }
         SpeciesDef.Moth mothDef = root.has("moth") ? parseMoth(GsonHelper.getAsJsonObject(root, "moth"), varieties) : null;
         if (moth != (mothDef != null)) {
             throw new JsonParseException("moth es obligatorio con behavior moth y solo sirve con ese");
+        }
+        SpeciesDef.Bumblebee beeDef = root.has("bumblebee")
+                ? parseBumblebee(GsonHelper.getAsJsonObject(root, "bumblebee")) : null;
+        if (bee != (beeDef != null)) {
+            throw new JsonParseException("bumblebee es obligatorio con behavior bumblebee y solo sirve con ese");
         }
 
         return new SpeciesDef(
@@ -180,6 +186,7 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
                 hopper,
                 butterfly,
                 mothDef,
+                beeDef,
                 root.has("prey") && GsonHelper.getAsBoolean(root, "prey"),
                 List.copyOf(varieties));
     }
@@ -256,8 +263,66 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
         return new SpeciesDef.Moth(light, orbit, flash, Map.copyOf(table));
     }
 
-    /** moth: la polilla reusa este bloque sin warmth ni courtship, y en su tabla diet y min_temperature son opcionales. */
-    private static SpeciesDef.Butterfly parseButterfly(JsonObject json, List<VarietyDef> varieties, boolean moth) {
+    private static SpeciesDef.Bumblebee parseBumblebee(JsonObject json) {
+        JsonObject f = GsonHelper.getAsJsonObject(json, "flight");
+        int[] hover = intPair(f, "hover_ticks");
+        int dipTicks = GsonHelper.getAsInt(f, "dip_ticks");
+        if (dipTicks < 1) {
+            throw new JsonParseException("bumblebee.flight: dip_ticks desde 1");
+        }
+        SpeciesDef.BeeFlight flight = new SpeciesDef.BeeFlight(fraction(f, "accel"), fraction(f, "brake"),
+                GsonHelper.getAsFloat(f, "arc"), hover[0], hover[1], GsonHelper.getAsFloat(f, "takeoff_dip"), dipTicks,
+                positive(f, "home_speed"), positive(f, "home_far"), positive(f, "home_hidden"));
+
+        JsonObject w = GsonHelper.getAsJsonObject(json, "flowers");
+        List<String> favored = strings(w, "favored");
+        int[] streak = intPair(w, "streak");
+        float[] load = floatPair(w, "load");
+        int claimTicks = GsonHelper.getAsInt(w, "claim_ticks");
+        if (streak[0] < 1 || claimTicks < 0 || load[0] <= 0f) {
+            throw new JsonParseException("bumblebee.flowers: streak desde 1, claim_ticks desde 0, load mayor que 0");
+        }
+        SpeciesDef.BeeFlowers flowers = new SpeciesDef.BeeFlowers(positive(w, "constancy"), positive(w, "favored_factor"),
+                favored.isEmpty() ? state -> false : Matchers.blocks(favored), streak[0], streak[1], claimTicks, load[0], load[1]);
+
+        JsonObject b = GsonHelper.getAsJsonObject(json, "buzz");
+        int[] bursts = intPair(b, "bursts");
+        int[] burstTicks = intPair(b, "ticks");
+        SpeciesDef.Buzz buzz = new SpeciesDef.Buzz(bursts[0], bursts[1], burstTicks[0], burstTicks[1], fraction(b, "chance"));
+
+        SpeciesDef.Threat threat = new SpeciesDef.Threat(positive(json, "threat_radius"), positive(json, "threat_crouch_radius"),
+                GsonHelper.getAsInt(json, "threat_ticks"));
+
+        JsonObject p = GsonHelper.getAsJsonObject(json, "pollen_colors");
+        Map<net.minecraft.world.level.block.Block, Integer> pollen = new java.util.HashMap<>();
+        int pollenDefault = 0xE0A21B;
+        for (Map.Entry<String, JsonElement> entry : p.entrySet()) {
+            int rgb = hexColor(GsonHelper.convertToString(entry.getValue(), entry.getKey()));
+            if (entry.getKey().equals("default")) {
+                pollenDefault = rgb;
+                continue;
+            }
+            ResourceLocation blockId = ResourceLocation.tryParse(entry.getKey());
+            if (blockId == null || !net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(blockId)) {
+                throw new JsonParseException("pollen_colors: bloque desconocido " + entry.getKey());
+            }
+            pollen.put(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(blockId), rgb);
+        }
+        return new SpeciesDef.Bumblebee(flight, flowers, buzz, threat, Map.copyOf(pollen), pollenDefault);
+    }
+
+    private static int hexColor(String hex) {
+        if (!hex.matches("#[0-9a-fA-F]{6}")) {
+            throw new JsonParseException("color invalido (se espera #RRGGBB): " + hex);
+        }
+        return Integer.parseInt(hex.substring(1), 16);
+    }
+
+    /**
+     * moth: la polilla define su dieta en su bloque, asi que en la tabla diet y min_temperature son opcionales. noWarmth: polilla y
+     * abejorro reusan este bloque sin warmth ni courtship.
+     */
+    private static SpeciesDef.Butterfly parseButterfly(JsonObject json, List<VarietyDef> varieties, boolean moth, boolean noWarmth) {
         JsonObject f = GsonHelper.getAsJsonObject(json, "flight");
         int[] zigzagTicks = intPair(f, "zigzag_ticks");
         float[] collisionTurn = floatPair(f, "collision_turn");
@@ -298,12 +363,12 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
                 fruitRoost.isEmpty() ? state -> false : Matchers.blocks(fruitRoost),
                 samples, positive(d, "radius"), memory, feed[0], feed[1], fruitFeed[0], fruitFeed[1]);
 
-        if (moth) {
+        if (noWarmth) {
             if (json.has("warmth") || json.has("courtship")) {
-                throw new JsonParseException("la polilla no lleva warmth ni courtship");
+                throw new JsonParseException("polilla y abejorro no llevan warmth ni courtship");
             }
             return new SpeciesDef.Butterfly(flight, wings, diet, null, null, positive(json, "alert_run_radius"),
-                    Map.copyOf(varietyTable(json, varieties, true)));
+                    Map.copyOf(varietyTable(json, varieties, moth)));
         }
         JsonObject h = GsonHelper.getAsJsonObject(json, "warmth");
         float[] spawnWarmth = floatPair(h, "spawn");

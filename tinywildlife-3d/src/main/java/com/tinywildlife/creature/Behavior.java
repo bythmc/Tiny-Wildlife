@@ -15,7 +15,9 @@ public enum Behavior {
     /** Mariposa: vuelo con aleteo y planeo, flores, sol, charcos, refugio y cortejo en espiral. */
     BUTTERFLY("butterfly"),
     /** Polilla: vuelo nocturno atraido por la luz (gradiente), orbita alrededor de la fuente, flores (esfinge suspendida), reposo. */
-    MOTH("moth");
+    MOTH("moth"),
+    /** Abejorro: vuelo pesado de flor en flor con constancia, zumbido de polinizacion, amenaza posado y vuelta al nido cargado. */
+    BUMBLEBEE("bumblebee");
 
     private final String id;
 

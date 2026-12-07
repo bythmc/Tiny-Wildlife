@@ -8,6 +8,7 @@
   "species.tinywildlife.grasshopper": "Grasshopper",
   "species.tinywildlife.butterfly": "Butterfly",
   "species.tinywildlife.moth": "Moth",
+  "species.tinywildlife.bumblebee": "Abejorro",
   "command.tinywildlife.unknown_variety": "Variedad desconocida: %1$s",
   "command.tinywildlife.summoned": "Se colocaron %1$s de %2$s.",
   "command.tinywildlife.cleared": "Se quitaron %1$s entidades.",

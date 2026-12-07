@@ -33,6 +33,7 @@ public record SpeciesDef(
         Hopper hopper,
         Butterfly butterfly,
         Moth moth,
+        Bumblebee bumblebee,
         boolean prey,
         List<VarietyDef> varieties) {
 
@@ -130,6 +131,45 @@ public record SpeciesDef(
      * hover (come suspendida, aleteo vibrado), proboscis (largo en S; 0 sin), flash (destello al huir).
      */
     public record MothVariety(boolean flatRest, float girth, boolean eats, boolean hover, float proboscis, boolean flash) {
+    }
+
+    /**
+     * Abejorro (behavior bumblebee; null en el resto). Lleva tambien butterfly (vuelo base, alas, dieta y tabla de variedades) sin
+     * warmth ni courtship. flight: vuelo pesado; flowers: constancia y preferencia; buzz: zumbido de polinizacion; threat: amenaza
+     * posado; pollen: color del polen por bloque de flor (pollenDefault si no esta).
+     */
+    public record Bumblebee(BeeFlight flight, BeeFlowers flowers, Buzz buzz, Threat threat,
+                            java.util.Map<net.minecraft.world.level.block.Block, Integer> pollen, int pollenDefault) {
+        public int pollenColor(BlockState state) {
+            Integer color = pollen.get(state.getBlock());
+            return color == null ? pollenDefault : color;
+        }
+    }
+
+    /**
+     * accel y brake: suavizado de la velocidad al acelerar y al frenar (por tick). arc: arco lateral (bloques) del trayecto entre flores.
+     * hover: ticks suspendida antes de posarse. takeoffDip: cuanto baja al despegar, en dipTicks. homeSpeed (bl/tick) y la distancia a
+     * la que se elimina volviendo al nido: homeFar siempre, homeHidden fuera de vista.
+     */
+    public record BeeFlight(float accel, float brake, float arc, int hoverMin, int hoverMax, float takeoffDip, int dipTicks,
+                            float homeSpeed, float homeFar, float homeHidden) {
+    }
+
+    /**
+     * Peso de una flor: constancy si es del mismo tipo que la anterior (mientras dura la racha de streakMin..streakMax visitas),
+     * favoredFactor si es de las favoritas (azules y violetas). claimTicks: una flor visitada queda marcada (FlowerClaims).
+     * load: lo que suma cada visita a la carga (con 1 vuelve al nido).
+     */
+    public record BeeFlowers(float constancy, float favoredFactor, Predicate<BlockState> favored, int streakMin, int streakMax,
+                             int claimTicks, float loadMin, float loadMax) {
+    }
+
+    /** Rafagas por visita (burstsMin..burstsMax de ticksMin..ticksMax): siempre en flores altas, con chance en las demas. */
+    public record Buzz(int burstsMin, int burstsMax, int ticksMin, int ticksMax, float chance) {
+    }
+
+    /** Amenaza posado: dentro de radius (crouchRadius agachado) levanta la pata del medio ticks; si el jugador sigue, huye. */
+    public record Threat(float radius, float crouchRadius, int ticks) {
     }
 
     public record Spawn(
