@@ -39,8 +39,9 @@ Mod cliente Forge 1.20.1, id `tinywildlife`. Leer ESTE archivo primero. Objetivo
 | `butterfly` | butterfly | butterfly | `tools/butterfly/arte.py` (alas a color, `ButterflyAtlasRects` generado) |
 | `moth` | moth | moth | `tools/moth/arte.py` (reusa el de butterfly; vuela con `ButterflyState` + `MothState`) |
 | `bumblebee` | bumblebee | bumblebee | `tools/bumblebee/arte.py` (atlas 128 por codigo; vuela con `ButterflyState` + `BumblebeeState`; sonido `BumbleSounds`) |
+| `dragonfly` | dragonfly | dragonfly | `tools/dragonfly/arte.py` (atlas 256 por codigo; vuelo propio `flyTo` sobre `ButterflyState` + `DragonflyState`; `PhantomPrey`/`PreyTarget`, `WaterRipple`; sonido `DragonflySounds`) |
 
-Versión actual: 0.1.63-abejorro (abejorro F1-F4; notas en `PENDIENTES_<ID>.md`, `SIMULACION_<ID>.md`). Variedad con `activity` propia: opcional en `varieties[]`. `FlowerClaims` (flores tomadas, global) y `PollenPuff` (particulas) en `creature/`, listos para compartir. Compila contra Forge 47.3.0 (`build.ps1`; si la ruta es larga, compilar desde un junction corto); nada probado en juego.
+Versión actual: 0.1.64-libelula (libélula; abejorro F1-F4; notas en `PENDIENTES_<ID>.md`, `SIMULACION_<ID>.md`). Variedad con `activity` propia: opcional en `varieties[]`. `FlowerClaims` (flores tomadas, global) y `PollenPuff` (particulas) en `creature/`, listos para compartir. `PreyTarget` (presa abstracta) y `WaterRipple` (ondas, anillo de 32) en `creature/`, para damisela. Compila contra Forge 47.3.0 (`build.ps1`; si la ruta es larga, compilar desde un junction corto); nada probado en juego.
 
 ## FLUJO PARA UN INSECTO NUEVO (modelo: saltamontes, el más reciente y completo)
 Copiar el patrón de `grasshopper`; reusar lo común, no duplicarlo.

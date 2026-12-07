@@ -1,0 +1,147 @@
+{
+  "behavior": "dragonfly",
+  "anatomy": "dragonfly",
+  "body_length": 0.45,
+  "biomes": [],
+  "grounds": [],
+  "spawn": {
+    "weight": 1.0,
+    "local_radius": 24,
+    "local_cap": 3,
+    "min_spacing": 3.0,
+    "min_distance": 8,
+    "max_distance": 40,
+    "interval_ticks": 160
+  },
+  "activity": {"dawn": 0.2, "day": 1.0, "dusk": 0.3, "night": 0.0, "rain": 0.0},
+  "pace": {
+    "stalk_ticks": [60, 240],
+    "burst_ticks": [6, 24],
+    "pause_ticks": [8, 40],
+    "prowl_speed": 0.02,
+    "dash_speed": 0.2,
+    "flee_speed": 0.22,
+    "alert_radius": 6.0,
+    "panic_radius": 3.0
+  },
+  "climb": {
+    "chance": 0.0,
+    "flee_chance": 0.0,
+    "max_height": 0.0,
+    "ceiling": false,
+    "speed_factor": 1.0,
+    "surfaces": [],
+    "exclude": []
+  },
+  "butterfly": {
+    "flight": {
+      "turn_max": 0.25,
+      "speed_smoothing": 0.3,
+      "zigzag_ticks": [5, 8],
+      "zigzag": 0.1,
+      "pulse": 0.0,
+      "collision_turn": [0.8, 1.6],
+      "flee_speed_factor": 2.2,
+      "flee_zigzag": 0.6,
+      "flee_ticks": [20, 40]
+    },
+    "wings": {
+      "up": 0.27,
+      "down": -0.17,
+      "downstroke": 0.5,
+      "glide": 0.05,
+      "rest": -0.1,
+      "bask": 0.0,
+      "outer_lag": 0.0,
+      "hind_lag": 0.5,
+      "amplitude_jitter": 0.1,
+      "asymmetry": 0.0,
+      "sweep": 0.0,
+      "freq_smoothing": 0.2,
+      "feed_freq": 1.0,
+      "feed_amplitude": 1.0
+    },
+    "diet": {
+      "flowers": ["minecraft:sugar_cane"],
+      "fruit": ["minecraft:melon"],
+      "feed_ticks": [1, 1],
+      "fruit_feed_ticks": [1, 1],
+      "samples": 1,
+      "memory": 0,
+      "radius": 1
+    },
+    "alert_run_radius": 8.0,
+    "varieties": {
+      "blue": {"span": 1.3, "cruise": 0.10, "altitude": [0.8, 2.5], "flap_hz": [12, 16], "glide": 0.0, "diet": "flowers", "min_temperature": 0.3},
+      "red": {"span": 1.3, "cruise": 0.10, "altitude": [0.8, 2.5], "flap_hz": [12, 16], "glide": 0.0, "diet": "flowers", "min_temperature": 0.5},
+      "green": {"span": 1.3, "cruise": 0.10, "altitude": [0.8, 2.5], "flap_hz": [12, 16], "glide": 0.0, "diet": "flowers", "min_temperature": 0.2},
+      "four_spotted": {"span": 1.3, "cruise": 0.10, "altitude": [0.8, 2.5], "flap_hz": [12, 16], "glide": 0.0, "diet": "flowers", "min_temperature": -0.3}
+    }
+  },
+  "dragonfly": {
+    "flight": {
+      "accel": 0.4,
+      "brake": 0.6,
+      "turn_patrol": 0.25,
+      "turn_fast": 0.45,
+      "patrol_speed": 0.10,
+      "flee_speed": 0.22,
+      "water_altitude": [0.5, 1.8],
+      "hidden_distance": 36
+    },
+    "territory": {
+      "radius": [6, 9],
+      "male_share": 0.6,
+      "patrol_reach": [8, 14],
+      "end_hover_ticks": [6, 12],
+      "patrol_ticks": [200, 400],
+      "chase_speed": 0.20,
+      "chase_ticks": [20, 50],
+      "max_chases": 2
+    },
+    "hunt": {
+      "sally_range": [3, 7],
+      "sally_speed": 0.20,
+      "perch_ticks": [40, 160],
+      "prey_every_ticks": [100, 300],
+      "success": 0.6,
+      "pause_ticks": 15,
+      "settle_ticks": [8, 12],
+      "prey_drift": 0.04,
+      "prey_height": [0.8, 2.0]
+    },
+    "oviposit": {
+      "chance": 0.05,
+      "search_radius": 16,
+      "territory_bias": 3.0,
+      "height": 0.4,
+      "dip_interval": [8, 12],
+      "duration": [120, 240]
+    },
+    "guard": {"radius": 10, "distance": 1.5, "height": 0.5},
+    "water": {
+      "max_distance": 6,
+      "excluded_biome_tags": ["#minecraft:is_ocean", "#minecraft:is_beach"]
+    },
+    "perches": ["minecraft:sugar_cane", "minecraft:bamboo", "minecraft:tall_grass", "minecraft:large_fern", "minecraft:fern",
+                "minecraft:lily_pad", "#minecraft:fences", "#minecraft:logs", "#minecraft:leaves"]
+  },
+  "varieties": [
+    {
+      "id": "blue", "tint": "#FFFFFF", "size": [0.92, 1.08], "weight": 1.0,
+      "biomes": ["minecraft:river", "minecraft:swamp", "minecraft:plains", "minecraft:forest", "minecraft:meadow"]
+    },
+    {
+      "id": "red", "tint": "#FFFFFF", "size": [0.92, 1.08], "weight": 1.0,
+      "biomes": ["minecraft:swamp", "minecraft:mangrove_swamp", "minecraft:savanna", "minecraft:plains", "minecraft:desert", "minecraft:badlands"]
+    },
+    {
+      "id": "green", "tint": "#FFFFFF", "size": [0.92, 1.08], "weight": 1.0,
+      "biomes": ["minecraft:forest", "minecraft:taiga", "minecraft:birch_forest", "minecraft:dark_forest", "minecraft:jungle"]
+    },
+    {
+      "id": "four_spotted", "tint": "#FFFFFF", "size": [0.92, 1.08], "weight": 1.0,
+      "biomes": ["minecraft:taiga", "minecraft:snowy_taiga", "minecraft:swamp", "minecraft:meadow", "minecraft:grove"]
+    }
+  ]
+}

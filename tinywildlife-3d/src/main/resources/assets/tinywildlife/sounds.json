@@ -89,5 +89,12 @@
     "sounds": [
       "tinywildlife:bumblebee/bumble_angry_01"
     ]
+  },
+  "dragonfly.clatter": {
+    "sounds": [
+      "tinywildlife:dragonfly/dragonfly_clatter_1",
+      "tinywildlife:dragonfly/dragonfly_clatter_2",
+      "tinywildlife:dragonfly/dragonfly_clatter_3"
+    ]
   }
 }

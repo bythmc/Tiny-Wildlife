@@ -50,6 +50,8 @@ public final class Creature {
     public final MothState moth;
     /** Carga, polen, constancia y estados del abejorro; solo esa especie (null en el resto). Vuela con butterfly. */
     public final BumblebeeState bumblebee;
+    /** Territorio, caza, puesta, eslabones del abdomen y estados de la libelula; solo esa especie (null en el resto). */
+    public final DragonflyState dragonfly;
 
     public double x;
     public double y;
@@ -192,10 +194,11 @@ public final class Creature {
         this.butterfly = species.butterfly() == null ? null : new ButterflyState(species, variety, rng);
         this.moth = species.moth() == null ? null : new MothState(species, variety);
         this.bumblebee = species.bumblebee() == null ? null : new BumblebeeState(rng);
+        this.dragonfly = species.dragonfly() == null ? null : new DragonflyState(species.dragonfly(), rng);
 
         if (species.behavior() != Behavior.FLYER && species.behavior() != Behavior.HOPPER
                 && species.behavior() != Behavior.BUTTERFLY && species.behavior() != Behavior.MOTH
-                && species.behavior() != Behavior.BUMBLEBEE) {
+                && species.behavior() != Behavior.BUMBLEBEE && species.behavior() != Behavior.DRAGONFLY) {
             // La marcha de las aranas lee cuatro pares de patas: la mosca y el grillo (tres pares) no la usan.
             gait.reset(this);
         }

@@ -17,7 +17,9 @@ public enum Behavior {
     /** Polilla: vuelo nocturno atraido por la luz (gradiente), orbita alrededor de la fuente, flores (esfinge suspendida), reposo. */
     MOTH("moth"),
     /** Abejorro: vuelo pesado de flor en flor con constancia, zumbido de polinizacion, amenaza posado y vuelta al nido cargado. */
-    BUMBLEBEE("bumblebee");
+    BUMBLEBEE("bumblebee"),
+    /** Libelula: caza desde la percha, patrulla y persecucion territorial, puesta sobre el agua y guardia. */
+    DRAGONFLY("dragonfly");
 
     private final String id;
 

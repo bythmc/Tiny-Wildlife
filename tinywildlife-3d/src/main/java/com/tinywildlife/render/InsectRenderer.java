@@ -9,6 +9,7 @@ import com.tinywildlife.creature.ButterflyAnatomy;
 import com.tinywildlife.creature.CaveCricketAnatomy;
 import com.tinywildlife.creature.Creature;
 import com.tinywildlife.creature.CricketAnatomy;
+import com.tinywildlife.creature.DragonflyAnatomy;
 import com.tinywildlife.creature.FlyAnatomy;
 import com.tinywildlife.creature.GrasshopperAnatomy;
 import com.tinywildlife.creature.InsectAnatomy;
@@ -46,6 +47,8 @@ public final class InsectRenderer {
     private static final float MOTH_CULL_MARGIN = 2.8f;
     /** Abejorro: abanico de 0.75 S por lado mas el polen que cae (hasta ~0.6 bloques bajo la flor); desde el centro del torax. */
     private static final float BUMBLEBEE_CULL_MARGIN = 3.0f;
+    /** Libelula: abdomen de 0.82 S atras del centro del torax y media envergadura de 0.65 S; mas las ondas (0.35 bl, ~0.8 S). */
+    private static final float DRAGONFLY_CULL_MARGIN = 1.6f;
     /** Por cada visible: x, y, z del cuerpo dibujado (relativos a la camara), distancia, y x, y, z logicos (para la sombra). */
     private static final int STRIDE = 7;
     private static final int INITIAL_CAPACITY = 64;
@@ -88,6 +91,10 @@ public final class InsectRenderer {
 
     public static InsectRenderer forBumblebees() {
         return new InsectRenderer(Behavior.BUMBLEBEE, new BumblebeeModel(), BumblebeeAnatomy.SPEC, BUMBLEBEE_CULL_MARGIN);
+    }
+
+    public static InsectRenderer forDragonflies() {
+        return new InsectRenderer(Behavior.DRAGONFLY, new DragonflyModel(), DragonflyAnatomy.SPEC, DRAGONFLY_CULL_MARGIN);
     }
 
     public static InsectRenderer forGrasshoppers() {

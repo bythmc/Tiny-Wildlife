@@ -152,10 +152,16 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
         }
         boolean moth = behavior == Behavior.MOTH;
         boolean bee = behavior == Behavior.BUMBLEBEE;
+        boolean odonate = behavior == Behavior.DRAGONFLY;
         SpeciesDef.Butterfly butterfly = root.has("butterfly")
-                ? parseButterfly(GsonHelper.getAsJsonObject(root, "butterfly"), varieties, moth, moth || bee) : null;
-        if ((behavior == Behavior.BUTTERFLY || moth || bee) != (butterfly != null)) {
-            throw new JsonParseException("butterfly es obligatorio con behavior butterfly, moth o bumblebee y solo sirve con esos");
+                ? parseButterfly(GsonHelper.getAsJsonObject(root, "butterfly"), varieties, moth, moth || bee || odonate) : null;
+        if ((behavior == Behavior.BUTTERFLY || moth || bee || odonate) != (butterfly != null)) {
+            throw new JsonParseException("butterfly es obligatorio con behavior butterfly, moth, bumblebee o dragonfly y solo sirve con esos");
+        }
+        SpeciesDef.Dragonfly dragonflyDef = root.has("dragonfly")
+                ? parseDragonfly(GsonHelper.getAsJsonObject(root, "dragonfly")) : null;
+        if (odonate != (dragonflyDef != null)) {
+            throw new JsonParseException("dragonfly es obligatorio con behavior dragonfly y solo sirve con ese");
         }
         SpeciesDef.Moth mothDef = root.has("moth") ? parseMoth(GsonHelper.getAsJsonObject(root, "moth"), varieties) : null;
         if (moth != (mothDef != null)) {
@@ -187,6 +193,7 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
                 butterfly,
                 mothDef,
                 beeDef,
+                dragonflyDef,
                 root.has("prey") && GsonHelper.getAsBoolean(root, "prey"),
                 List.copyOf(varieties));
     }
@@ -311,6 +318,67 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
         return new SpeciesDef.Bumblebee(flight, flowers, buzz, threat, Map.copyOf(pollen), pollenDefault);
     }
 
+    private static SpeciesDef.Dragonfly parseDragonfly(JsonObject json) {
+        JsonObject f = GsonHelper.getAsJsonObject(json, "flight");
+        float[] waterAltitude = floatPair(f, "water_altitude");
+        SpeciesDef.DragonFlight flight = new SpeciesDef.DragonFlight(fraction(f, "accel"), fraction(f, "brake"),
+                positive(f, "turn_patrol"), positive(f, "turn_fast"), positive(f, "patrol_speed"), positive(f, "flee_speed"),
+                waterAltitude[0], waterAltitude[1], positive(f, "hidden_distance"));
+
+        JsonObject t = GsonHelper.getAsJsonObject(json, "territory");
+        float[] radius = floatPair(t, "radius");
+        float[] reach = floatPair(t, "patrol_reach");
+        int[] endHover = intPair(t, "end_hover_ticks");
+        int[] patrol = intPair(t, "patrol_ticks");
+        int[] chase = intPair(t, "chase_ticks");
+        int maxChases = GsonHelper.getAsInt(t, "max_chases");
+        if (radius[0] <= 0f || reach[0] <= 0f || patrol[0] < 1 || chase[0] < 1 || maxChases < 0) {
+            throw new JsonParseException("dragonfly.territory: radius y patrol_reach mayores que 0, patrol_ticks y chase_ticks desde 1");
+        }
+        SpeciesDef.Territory territory = new SpeciesDef.Territory(radius[0], radius[1], fraction(t, "male_share"), reach[0], reach[1],
+                endHover[0], endHover[1], patrol[0], patrol[1], positive(t, "chase_speed"), chase[0], chase[1], maxChases);
+
+        JsonObject h = GsonHelper.getAsJsonObject(json, "hunt");
+        float[] sally = floatPair(h, "sally_range");
+        int[] perch = intPair(h, "perch_ticks");
+        int[] preyEvery = intPair(h, "prey_every_ticks");
+        int[] settle = intPair(h, "settle_ticks");
+        float[] preyHeight = floatPair(h, "prey_height");
+        if (sally[0] <= 0f || perch[0] < 1 || preyEvery[0] < 1) {
+            throw new JsonParseException("dragonfly.hunt: sally_range mayor que 0, perch_ticks y prey_every_ticks desde 1");
+        }
+        SpeciesDef.Hunt hunt = new SpeciesDef.Hunt(sally[0], sally[1], positive(h, "sally_speed"), perch[0], perch[1], preyEvery[0],
+                preyEvery[1], fraction(h, "success"), GsonHelper.getAsInt(h, "pause_ticks"), settle[0], settle[1],
+                positive(h, "prey_drift"), preyHeight[0], preyHeight[1]);
+
+        JsonObject o = GsonHelper.getAsJsonObject(json, "oviposit");
+        int[] dip = intPair(o, "dip_interval");
+        int[] duration = intPair(o, "duration");
+        if (dip[0] < 1 || duration[0] < 1) {
+            throw new JsonParseException("dragonfly.oviposit: dip_interval y duration desde 1");
+        }
+        SpeciesDef.Oviposit oviposit = new SpeciesDef.Oviposit(fraction(o, "chance"), positive(o, "search_radius"),
+                positive(o, "territory_bias"), positive(o, "height"), dip[0], dip[1], duration[0], duration[1]);
+
+        JsonObject g = GsonHelper.getAsJsonObject(json, "guard");
+        SpeciesDef.Guard guard = new SpeciesDef.Guard(positive(g, "radius"), positive(g, "distance"), positive(g, "height"));
+
+        JsonObject w = GsonHelper.getAsJsonObject(json, "water");
+        int maxDistance = GsonHelper.getAsInt(w, "max_distance");
+        if (maxDistance < 1) {
+            throw new JsonParseException("dragonfly.water: max_distance desde 1");
+        }
+        List<String> excluded = strings(w, "excluded_biome_tags");
+        SpeciesDef.Water water = new SpeciesDef.Water(maxDistance, excluded.isEmpty() ? biome -> false : Matchers.biomes(excluded));
+
+        List<String> perches = strings(json, "perches");
+        if (perches.isEmpty()) {
+            // Una lista vacia de Matchers es "todo vale": se posaria en el aire.
+            throw new JsonParseException("dragonfly.perches no puede estar vacia");
+        }
+        return new SpeciesDef.Dragonfly(flight, territory, hunt, oviposit, guard, water, Matchers.blocks(perches));
+    }
+
     private static int hexColor(String hex) {
         if (!hex.matches("#[0-9a-fA-F]{6}")) {
             throw new JsonParseException("color invalido (se espera #RRGGBB): " + hex);
@@ -365,7 +433,7 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
 
         if (noWarmth) {
             if (json.has("warmth") || json.has("courtship")) {
-                throw new JsonParseException("polilla y abejorro no llevan warmth ni courtship");
+                throw new JsonParseException("polilla, abejorro y libelula no llevan warmth ni courtship");
             }
             return new SpeciesDef.Butterfly(flight, wings, diet, null, null, positive(json, "alert_run_radius"),
                     Map.copyOf(varietyTable(json, varieties, moth)));

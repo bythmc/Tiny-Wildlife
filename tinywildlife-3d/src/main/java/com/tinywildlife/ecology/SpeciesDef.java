@@ -34,6 +34,7 @@ public record SpeciesDef(
         Butterfly butterfly,
         Moth moth,
         Bumblebee bumblebee,
+        Dragonfly dragonfly,
         boolean prey,
         List<VarietyDef> varieties) {
 
@@ -170,6 +171,60 @@ public record SpeciesDef(
 
     /** Amenaza posado: dentro de radius (crouchRadius agachado) levanta la pata del medio ticks; si el jugador sigue, huye. */
     public record Threat(float radius, float crouchRadius, int ticks) {
+    }
+
+    /**
+     * Libelula (behavior dragonfly; null en el resto). Lleva tambien butterfly (alas, tabla de variedades y huida) sin warmth ni
+     * courtship. flight: vuelo de frenado en seco; territory: machos territoriales, patrulla y persecucion; hunt: salidas de caza desde
+     * la percha; oviposit y guard: puesta de la hembra y guardia del macho; water: regla de agua dulce; perches: donde se posa.
+     */
+    public record Dragonfly(DragonFlight flight, Territory territory, Hunt hunt, Oviposit oviposit, Guard guard, Water water,
+                            Predicate<BlockState> perches) {
+    }
+
+    /**
+     * accel y brake: suavizado de la velocidad (por tick) al acelerar y al frenar. turnPatrol y turnFast: giro maximo por tick (rad)
+     * en patrulla y en caza o persecucion. patrolSpeed y fleeSpeed (bl/tick). waterAltitude: altura sobre el agua (la de tierra esta
+     * en la tabla de butterfly). hiddenDistance: de noche o con lluvia se elimina posada mas alla de esta distancia o fuera de vista.
+     */
+    public record DragonFlight(float accel, float brake, float turnPatrol, float turnFast, float patrolSpeed, float fleeSpeed,
+                               float waterAltitudeMin, float waterAltitudeMax, float hiddenDistance) {
+    }
+
+    /**
+     * Territorio de los machos (maleShare de los individuos son machos): radio radiusMin..radiusMax. Patrulla: centro sobre el agua y
+     * dos extremos a reachMin..reachMax bloques entre si, con suspension de endHoverMin..endHoverMax ticks en cada extremo; dura
+     * patrolMin..patrolMax ticks (por restlessness). Persecucion a chaseSpeed por chaseMin..chaseMax ticks, maxChases a la vez.
+     */
+    public record Territory(float radiusMin, float radiusMax, float maleShare, float reachMin, float reachMax, int endHoverMin,
+                            int endHoverMax, int patrolMin, int patrolMax, float chaseSpeed, int chaseMin, int chaseMax,
+                            int maxChases) {
+    }
+
+    /**
+     * Caza desde la percha: posada perchMin..perchMax ticks (por restlessness); cada preyEveryMin..preyEveryMax ticks aparece una presa
+     * (PhantomPrey) a sallyMin..sallyMax bloques y preyHeightMin..preyHeightMax sobre la superficie, que deriva preyDrift bl/tick.
+     * Sale a sallySpeed con intercepcion; la alcanza con success; suspendida pauseTicks; vaiven de settleMin..settleMax antes de posarse.
+     */
+    public record Hunt(float sallyMin, float sallyMax, float sallySpeed, int perchMin, int perchMax, int preyEveryMin, int preyEveryMax,
+                       float success, int pauseTicks, int settleMin, int settleMax, float preyDrift, float preyHeightMin,
+                       float preyHeightMax) {
+    }
+
+    /**
+     * Puesta: la hembra posada sale con chance por chequeo hacia agua a searchRadius (peso x territoryBias cerca de un territorio);
+     * vuela a height sobre el agua y toca la superficie cada dipMin..dipMax ticks durante durationMin..durationMax.
+     */
+    public record Oviposit(float chance, float searchRadius, float territoryBias, float height, int dipMin, int dipMax, int durationMin,
+                           int durationMax) {
+    }
+
+    /** Guardia: macho territorial con una hembra poniendo a radius; queda a distance de ella y a height sobre el agua. */
+    public record Guard(float radius, float distance, float height) {
+    }
+
+    /** Agua dulce a maxDistance bloques del punto de aparicion; los biomas excluded (oceano, playa) no cuentan. */
+    public record Water(int maxDistance, Predicate<Holder<Biome>> excluded) {
     }
 
     public record Spawn(

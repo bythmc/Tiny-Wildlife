@@ -17,6 +17,7 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.BooleanValue FLY_PROXIMITY_SOUND;
     public static final ForgeConfigSpec.DoubleValue CRICKET_SOUND_VOLUME;
     public static final ForgeConfigSpec.DoubleValue BUMBLEBEE_SOUND_VOLUME;
+    public static final ForgeConfigSpec.DoubleValue DRAGONFLY_SOUND_VOLUME;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -68,6 +69,10 @@ public final class ClientConfig {
         BUMBLEBEE_SOUND_VOLUME = builder
                 .comment("Volumen de los sonidos del abejorro (vuelo, zumbido de polinizacion, enojo). 0 los apaga.")
                 .defineInRange("bumblebeeSoundVolume", 0.6, 0.0, 1.0);
+
+        DRAGONFLY_SOUND_VOLUME = builder
+                .comment("Volumen de la crepitacion de la libelula (persecucion y caza). 0 la apaga.")
+                .defineInRange("dragonflySoundVolume", 0.6, 0.0, 1.0);
 
         SPEC = builder.build();
     }
