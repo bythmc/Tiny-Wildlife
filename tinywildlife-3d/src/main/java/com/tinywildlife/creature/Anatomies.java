@@ -41,6 +41,9 @@ public final class Anatomies {
         if (DragonflyAnatomy.NAME.equals(name)) {
             return DragonflyAnatomy.BASE;
         }
+        if (DamselflyAnatomy.NAME.equals(name)) {
+            return DamselflyAnatomy.BASE;
+        }
         if (CaveCricketAnatomy.NAME.equals(name)) {
             return CaveCricketAnatomy.BASE;
         }

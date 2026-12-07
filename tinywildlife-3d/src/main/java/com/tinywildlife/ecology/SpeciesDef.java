@@ -35,6 +35,7 @@ public record SpeciesDef(
         Moth moth,
         Bumblebee bumblebee,
         Dragonfly dragonfly,
+        Damselfly damselfly,
         boolean prey,
         List<VarietyDef> varieties) {
 
@@ -225,6 +226,46 @@ public record SpeciesDef(
 
     /** Agua dulce a maxDistance bloques del punto de aparicion; los biomas excluded (oceano, playa) no cuentan. */
     public record Water(int maxDistance, Predicate<Holder<Biome>> excluded) {
+    }
+
+    /**
+     * Damisela (behavior damselfly; null en el resto). Lleva butterfly sin warmth ni courtship, como la libelula, y reusa Hunt y Water.
+     * maleShare: parte de machos (todos territoriales desde su percha); territoryPerchHeight: los machos prefieren perchas a esta altura
+     * o menos sobre el agua. flight: revoloteo flojo; display: exhibicion entre machos; oviposit: puesta posada; guard: el macho posado
+     * cerca; restFold: alas plegadas en reposo; perches: donde se posa.
+     */
+    public record Damselfly(DamselFlight flight, float maleShare, float territoryPerchHeight, Hunt hunt, Display display,
+                            DamselOviposit oviposit, float guardRadius, float guardDistance, RestFold restFold, Water water,
+                            Predicate<BlockState> perches) {
+    }
+
+    /**
+     * accel y brake: suavizado de la velocidad; turnMax: giro maximo por tick (rad); flutterSpeed y fleeSpeed (bl/tick); flutterMin..
+     * flutterMax: largo de un revoloteo entre perchas (bloques); bob: oscilacion de altura en vuelo (bl, con ruido); hiddenDistance:
+     * de noche o con lluvia se elimina posada mas alla de esta distancia o fuera de vista.
+     */
+    public record DamselFlight(float accel, float brake, float turnMax, float flutterSpeed, float fleeSpeed, float flutterMin,
+                               float flutterMax, float bob, float hiddenDistance) {
+    }
+
+    /** Exhibicion: otro macho de su variedad a radius; aleteo rapido y cabeceo del abdomen (+-abdomenSwing rad) ticksMin..ticksMax. */
+    public record Display(float radius, int ticksMin, int ticksMax, float abdomenSwing) {
+    }
+
+    /**
+     * Puesta posada: la hembra sale con chance por chequeo hacia una planta (plants) a searchRadius, a no mas de 1 bloque del agua y
+     * cerca (maleRadius) de un macho territorial si lo hay; queda con la punta del abdomen hundida durationMin..durationMax ticks,
+     * con una onda cada rippleEvery ticks.
+     */
+    public record DamselOviposit(float chance, float searchRadius, float maleRadius, int durationMin, int durationMax, int rippleEvery,
+                                 Predicate<BlockState> plants) {
+    }
+
+    /**
+     * Alas plegadas en reposo: suben lift rad y se barren sweep rad hacia atras sobre el abdomen. Las variedades de openVarieties las
+     * abren de a ratos posadas: con openChance por chequeo, openMin..openMax ticks.
+     */
+    public record RestFold(float lift, float sweep, java.util.Set<String> openVarieties, float openChance, int openMin, int openMax) {
     }
 
     public record Spawn(

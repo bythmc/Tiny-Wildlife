@@ -125,7 +125,7 @@ final class SpawnDirector {
                             ? moths.tryNatural(manager, level, player, sense, species, activity)
                     : species.bumblebee() != null
                             ? bumblebees.tryNatural(manager, level, player, sense, species, activity)
-                    : species.dragonfly() != null
+                    : species.dragonfly() != null || species.damselfly() != null
                             ? dragonflies.tryNatural(manager, level, player, sense, species, activity)
                     : species.butterfly() != null
                             ? butterflies.tryNatural(manager, level, player, sense, species, activity)

@@ -152,16 +152,22 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
         }
         boolean moth = behavior == Behavior.MOTH;
         boolean bee = behavior == Behavior.BUMBLEBEE;
-        boolean odonate = behavior == Behavior.DRAGONFLY;
+        boolean damsel = behavior == Behavior.DAMSELFLY;
+        boolean odonate = behavior == Behavior.DRAGONFLY || damsel;
         SpeciesDef.Butterfly butterfly = root.has("butterfly")
                 ? parseButterfly(GsonHelper.getAsJsonObject(root, "butterfly"), varieties, moth, moth || bee || odonate) : null;
         if ((behavior == Behavior.BUTTERFLY || moth || bee || odonate) != (butterfly != null)) {
-            throw new JsonParseException("butterfly es obligatorio con behavior butterfly, moth, bumblebee o dragonfly y solo sirve con esos");
+            throw new JsonParseException("butterfly es obligatorio con behavior butterfly, moth, bumblebee, dragonfly o damselfly y solo sirve con esos");
         }
         SpeciesDef.Dragonfly dragonflyDef = root.has("dragonfly")
                 ? parseDragonfly(GsonHelper.getAsJsonObject(root, "dragonfly")) : null;
-        if (odonate != (dragonflyDef != null)) {
+        if ((behavior == Behavior.DRAGONFLY) != (dragonflyDef != null)) {
             throw new JsonParseException("dragonfly es obligatorio con behavior dragonfly y solo sirve con ese");
+        }
+        SpeciesDef.Damselfly damselflyDef = root.has("damselfly")
+                ? parseDamselfly(GsonHelper.getAsJsonObject(root, "damselfly"), varieties) : null;
+        if (damsel != (damselflyDef != null)) {
+            throw new JsonParseException("damselfly es obligatorio con behavior damselfly y solo sirve con ese");
         }
         SpeciesDef.Moth mothDef = root.has("moth") ? parseMoth(GsonHelper.getAsJsonObject(root, "moth"), varieties) : null;
         if (moth != (mothDef != null)) {
@@ -194,6 +200,7 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
                 mothDef,
                 beeDef,
                 dragonflyDef,
+                damselflyDef,
                 root.has("prey") && GsonHelper.getAsBoolean(root, "prey"),
                 List.copyOf(varieties));
     }
@@ -377,6 +384,81 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
             throw new JsonParseException("dragonfly.perches no puede estar vacia");
         }
         return new SpeciesDef.Dragonfly(flight, territory, hunt, oviposit, guard, water, Matchers.blocks(perches));
+    }
+
+    /** Damisela: reusa Hunt y Water de la libelula (mismos nombres de campos y reglas). */
+    private static SpeciesDef.Damselfly parseDamselfly(JsonObject json, List<VarietyDef> varieties) {
+        JsonObject f = GsonHelper.getAsJsonObject(json, "flight");
+        float[] flutter = floatPair(f, "flutter_range");
+        if (flutter[0] <= 0f) {
+            throw new JsonParseException("damselfly.flight: flutter_range mayor que 0");
+        }
+        SpeciesDef.DamselFlight flight = new SpeciesDef.DamselFlight(fraction(f, "accel"), fraction(f, "brake"),
+                positive(f, "turn_max"), positive(f, "flutter_speed"), positive(f, "flee_speed"), flutter[0], flutter[1],
+                GsonHelper.getAsFloat(f, "bob"), positive(f, "hidden_distance"));
+
+        JsonObject t = GsonHelper.getAsJsonObject(json, "territory");
+        float maleShare = fraction(t, "male_share");
+        float perchHeight = positive(t, "perch_height");
+
+        JsonObject h = GsonHelper.getAsJsonObject(json, "hunt");
+        float[] sally = floatPair(h, "sally_range");
+        int[] perch = intPair(h, "perch_ticks");
+        int[] preyEvery = intPair(h, "prey_every_ticks");
+        int[] settle = intPair(h, "settle_ticks");
+        float[] preyHeight = floatPair(h, "prey_height");
+        if (sally[0] <= 0f || perch[0] < 1 || preyEvery[0] < 1) {
+            throw new JsonParseException("damselfly.hunt: sally_range mayor que 0, perch_ticks y prey_every_ticks desde 1");
+        }
+        SpeciesDef.Hunt hunt = new SpeciesDef.Hunt(sally[0], sally[1], positive(h, "sally_speed"), perch[0], perch[1], preyEvery[0],
+                preyEvery[1], fraction(h, "success"), GsonHelper.getAsInt(h, "pause_ticks"), settle[0], settle[1],
+                positive(h, "prey_drift"), preyHeight[0], preyHeight[1]);
+
+        JsonObject d = GsonHelper.getAsJsonObject(json, "display");
+        int[] displayTicks = intPair(d, "ticks");
+        if (displayTicks[0] < 1) {
+            throw new JsonParseException("damselfly.display: ticks desde 1");
+        }
+        SpeciesDef.Display display = new SpeciesDef.Display(positive(d, "radius"), displayTicks[0], displayTicks[1],
+                positive(d, "abdomen_swing"));
+
+        JsonObject o = GsonHelper.getAsJsonObject(json, "oviposit");
+        int[] duration = intPair(o, "duration");
+        int rippleEvery = GsonHelper.getAsInt(o, "ripple_every");
+        List<String> plants = strings(o, "plants");
+        if (duration[0] < 1 || rippleEvery < 1 || plants.isEmpty()) {
+            throw new JsonParseException("damselfly.oviposit: duration y ripple_every desde 1, plants no vacia");
+        }
+        SpeciesDef.DamselOviposit oviposit = new SpeciesDef.DamselOviposit(fraction(o, "chance"), positive(o, "search_radius"),
+                positive(o, "male_radius"), duration[0], duration[1], rippleEvery, Matchers.blocks(plants));
+
+        JsonObject g = GsonHelper.getAsJsonObject(json, "guard");
+
+        JsonObject r = GsonHelper.getAsJsonObject(json, "rest_fold");
+        int[] open = intPair(r, "open_ticks");
+        java.util.Set<String> openVarieties = new java.util.HashSet<>(strings(r, "open_varieties"));
+        for (String id : openVarieties) {
+            if (varieties.stream().noneMatch(v -> v.id().equals(id))) {
+                throw new JsonParseException("damselfly.rest_fold.open_varieties: variedad desconocida " + id);
+            }
+        }
+        SpeciesDef.RestFold restFold = new SpeciesDef.RestFold(GsonHelper.getAsFloat(r, "lift"), GsonHelper.getAsFloat(r, "sweep"),
+                java.util.Set.copyOf(openVarieties), fraction(r, "open_chance"), open[0], open[1]);
+
+        JsonObject w = GsonHelper.getAsJsonObject(json, "water");
+        int maxDistance = GsonHelper.getAsInt(w, "max_distance");
+        if (maxDistance < 1) {
+            throw new JsonParseException("damselfly.water: max_distance desde 1");
+        }
+        List<String> excluded = strings(w, "excluded_biome_tags");
+        SpeciesDef.Water water = new SpeciesDef.Water(maxDistance, excluded.isEmpty() ? biome -> false : Matchers.biomes(excluded));
+
+        List<String> perches = strings(json, "perches");
+        if (perches.isEmpty()) {
+            throw new JsonParseException("damselfly.perches no puede estar vacia");
+        }
+        return new SpeciesDef.Damselfly(flight, maleShare, perchHeight, hunt, display, oviposit, positive(g, "radius"),
+                positive(g, "distance"), restFold, water, Matchers.blocks(perches));
     }
 
     private static int hexColor(String hex) {

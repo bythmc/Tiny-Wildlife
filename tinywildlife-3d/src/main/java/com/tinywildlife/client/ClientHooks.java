@@ -28,6 +28,7 @@ public final class ClientHooks {
     private static final InsectRenderer MOTH_RENDERER = InsectRenderer.forMoths();
     private static final InsectRenderer BUMBLEBEE_RENDERER = InsectRenderer.forBumblebees();
     private static final InsectRenderer DRAGONFLY_RENDERER = InsectRenderer.forDragonflies();
+    private static final InsectRenderer DAMSELFLY_RENDERER = InsectRenderer.forDamselflies();
     private static final WebManager WEBS = new WebManager();
     private static final WebRenderer WEB_RENDERER = new WebRenderer();
 
@@ -70,6 +71,7 @@ public final class ClientHooks {
         MOTH_RENDERER.render(event, MANAGER);
         BUMBLEBEE_RENDERER.render(event, MANAGER);
         DRAGONFLY_RENDERER.render(event, MANAGER);
+        DAMSELFLY_RENDERER.render(event, MANAGER);
         WEB_RENDERER.render(event, WEBS);
     }
 

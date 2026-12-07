@@ -67,7 +67,8 @@ final class DragonflySpawner {
         cursor.set(bx, Mth.floor(top - 0.01), bz);
         BlockState ground = level.getBlockState(cursor);
         Holder<Biome> biome = level.getBiome(cursor);
-        SpeciesDef.Water rule = species.dragonfly().water();
+        // Reuso: la damisela tiene la misma regla de agua dulce y la misma tabla de temperaturas minimas.
+        SpeciesDef.Water rule = species.dragonfly() != null ? species.dragonfly().water() : species.damselfly().water();
         if (!species.biomes().test(biome) || rule.excluded().test(biome)) {
             return false;
         }

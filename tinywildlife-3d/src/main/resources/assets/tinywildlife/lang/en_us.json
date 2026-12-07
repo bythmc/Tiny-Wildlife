@@ -10,6 +10,7 @@
   "species.tinywildlife.moth": "Moth",
   "species.tinywildlife.bumblebee": "Bumblebee",
   "species.tinywildlife.dragonfly": "Dragonfly",
+  "species.tinywildlife.damselfly": "Damselfly",
   "command.tinywildlife.unknown_variety": "Unknown variety: %1$s",
   "command.tinywildlife.summoned": "Placed %1$s of %2$s.",
   "command.tinywildlife.cleared": "Removed %1$s entities.",

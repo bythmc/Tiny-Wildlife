@@ -19,7 +19,8 @@ public enum Behavior {
     /** Abejorro: vuelo pesado de flor en flor con constancia, zumbido de polinizacion, amenaza posado y vuelta al nido cargado. */
     BUMBLEBEE("bumblebee"),
     /** Libelula: caza desde la percha, patrulla y persecucion territorial, puesta sobre el agua y guardia. */
-    DRAGONFLY("dragonfly");
+    DRAGONFLY("dragonfly"),
+    DAMSELFLY("damselfly");
 
     private final String id;
 
