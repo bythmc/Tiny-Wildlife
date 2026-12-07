@@ -54,6 +54,8 @@ public final class Creature {
     public final DragonflyState dragonfly;
     /** Percha, exhibicion, puesta posada y alas plegadas de la damisela; solo esa especie (null en el resto). */
     public final DamselflyState damselfly;
+    /** Destello, vuelo, dialogo y sincronia de la luciernaga; solo esa especie (null en el resto). */
+    public final FireflyState firefly;
 
     public double x;
     public double y;
@@ -198,11 +200,12 @@ public final class Creature {
         this.bumblebee = species.bumblebee() == null ? null : new BumblebeeState(rng);
         this.dragonfly = species.dragonfly() == null ? null : new DragonflyState(species.dragonfly(), rng);
         this.damselfly = species.damselfly() == null ? null : new DamselflyState(species.damselfly(), rng);
+        this.firefly = species.firefly() == null ? null : new FireflyState(species, variety, rng);
 
         if (species.behavior() != Behavior.FLYER && species.behavior() != Behavior.HOPPER
                 && species.behavior() != Behavior.BUTTERFLY && species.behavior() != Behavior.MOTH
                 && species.behavior() != Behavior.BUMBLEBEE && species.behavior() != Behavior.DRAGONFLY
-                && species.behavior() != Behavior.DAMSELFLY) {
+                && species.behavior() != Behavior.DAMSELFLY && species.behavior() != Behavior.FIREFLY) {
             // La marcha de las aranas lee cuatro pares de patas: la mosca y el grillo (tres pares) no la usan.
             gait.reset(this);
         }

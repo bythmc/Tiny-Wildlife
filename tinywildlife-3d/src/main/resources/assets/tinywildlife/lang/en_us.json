@@ -11,6 +11,8 @@
   "species.tinywildlife.bumblebee": "Bumblebee",
   "species.tinywildlife.dragonfly": "Dragonfly",
   "species.tinywildlife.damselfly": "Damselfly",
+  "species.tinywildlife.firefly": "Firefly",
+  "command.tinywildlife.unknown_sex": "Unknown sex: %1$s (macho/male or hembra/female)",
   "command.tinywildlife.unknown_variety": "Unknown variety: %1$s",
   "command.tinywildlife.summoned": "Placed %1$s of %2$s.",
   "command.tinywildlife.cleared": "Removed %1$s entities.",

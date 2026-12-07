@@ -11,6 +11,8 @@
   "species.tinywildlife.bumblebee": "Abejorro",
   "species.tinywildlife.dragonfly": "Libélula",
   "species.tinywildlife.damselfly": "Damisela",
+  "species.tinywildlife.firefly": "Luciérnaga",
+  "command.tinywildlife.unknown_sex": "Sexo desconocido: %1$s (macho o hembra)",
   "command.tinywildlife.unknown_variety": "Variedad desconocida: %1$s",
   "command.tinywildlife.summoned": "Se colocaron %1$s de %2$s.",
   "command.tinywildlife.cleared": "Se quitaron %1$s entidades.",

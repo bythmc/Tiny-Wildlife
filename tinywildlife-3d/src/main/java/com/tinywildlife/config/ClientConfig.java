@@ -18,6 +18,8 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.DoubleValue CRICKET_SOUND_VOLUME;
     public static final ForgeConfigSpec.DoubleValue BUMBLEBEE_SOUND_VOLUME;
     public static final ForgeConfigSpec.DoubleValue DRAGONFLY_SOUND_VOLUME;
+    public static final ForgeConfigSpec.DoubleValue GLOW_SCALE;
+    public static final ForgeConfigSpec.BooleanValue FIREFLY_HALO;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -73,6 +75,14 @@ public final class ClientConfig {
         DRAGONFLY_SOUND_VOLUME = builder
                 .comment("Volumen de la crepitacion de la libelula (persecucion y caza). 0 la apaga.")
                 .defineInRange("dragonflySoundVolume", 0.6, 0.0, 1.0);
+
+        GLOW_SCALE = builder
+                .comment("Tamano del halo de las luciernagas (multiplica). 1.0 es el del documento.")
+                .defineInRange("glowScale", 1.0, 0.5, 1.5);
+
+        FIREFLY_HALO = builder
+                .comment("Halo aditivo alrededor de la linterna de las luciernagas. Apagado, solo se ve la linterna.")
+                .define("fireflyHalo", true);
 
         SPEC = builder.build();
     }

@@ -36,6 +36,7 @@ public record SpeciesDef(
         Bumblebee bumblebee,
         Dragonfly dragonfly,
         Damselfly damselfly,
+        Firefly firefly,
         boolean prey,
         List<VarietyDef> varieties) {
 
@@ -266,6 +267,69 @@ public record SpeciesDef(
      * abren de a ratos posadas: con openChance por chequeo, openMin..openMax ticks.
      */
     public record RestFold(float lift, float sweep, java.util.Set<String> openVarieties, float openChance, int openMin, int openMax) {
+    }
+
+    /**
+     * Luciernaga (behavior firefly; null en el resto). Sin bloque butterfly: vuelo, luz y destello propios. femaleShare: parte de
+     * hembras (solo variedades con females); lightAvoidFrom..lightDimTo: luz de bloque que esquiva y que la apaga; swarmPull y
+     * swarmMax: atraccion al centroide de su celda (variedades que sincronizan); dawnActivity: por debajo de esta actividad se posa
+     * sin luz y se va fuera de vista; perches: donde se posan las hembras; varieties: la tabla del documento por id.
+     */
+    public record Firefly(FireflyFlight flight, float femaleShare, int lightAvoidFrom, int lightDimTo, int lightCheckTicks,
+                          float swarmPull, float swarmMax, Envelope envelope, JArc jArc, Drop drop, float dawnActivity,
+                          Dialogue dialogue, Sync sync, Habitat habitat, Predicate<BlockState> perches,
+                          java.util.Map<String, FireflyVariety> varieties) {
+    }
+
+    /** accel y brake: suavizado de la velocidad; turnMax: giro maximo por tick (rad); hiddenDistance: fuera de vista al amanecer. */
+    public record FireflyFlight(float accel, float brake, float turnMax, float hiddenDistance) {
+    }
+
+    /** Envolvente del destello (ms): subida lineal riseMin..riseMax, caida exponencial fallMin..fallMax; jitter de toda duracion. */
+    public record Envelope(int riseMin, int riseMax, int fallMin, int fallMax, float jitter) {
+    }
+
+    /** Arco en J: baja down bl/tick los downTicks antes del destello y sube up bl/tick los upTicks desde que empieza. */
+    public record JArc(float down, int downTicks, float up, int upTicks) {
+    }
+
+    /** Caida de susto: la luz se apaga en fadeTicks, cae con gravity bl/tick2 y queda quieta stillMin..stillMax ticks. */
+    public record Drop(int fadeTicks, float gravity, int stillMin, int stillMax) {
+    }
+
+    /**
+     * Dialogo: el macho consulta hembras a radius; cada una responde con answerChance un destello tras delayMin..delayMax ms y queda
+     * refractory ticks sin responder. Hasta clusterCap machos por hembra; aterrizan a landMin..landMax bl de ella, stayMin..stayMax
+     * ticks; despues ella no responde femaleRest ticks.
+     */
+    public record Dialogue(float radius, float answerChance, int delayMin, int delayMax, int refractory, int clusterCap,
+                           float landMin, float landMax, int stayMin, int stayMax, int femaleRest) {
+    }
+
+    /** Sincronia (Kuramoto por celda de cell bloques): coupling rad/tick, periodo periodMin..periodMax s (+-periodJitter), salteo. */
+    public record Sync(float cell, float coupling, float periodMin, float periodMax, float periodJitter, float skipChance) {
+    }
+
+    /** Aparicion: x plantFactor con plants a plantRadius; x waterFactor con agua a waterRadius (solo waterVarieties). */
+    public record Habitat(Predicate<BlockState> plants, int plantRadius, float plantFactor, int waterRadius, float waterFactor,
+                          java.util.Set<String> waterVarieties) {
+    }
+
+    /** Una variedad: color de la luz (0 a 1), patron, crucero (bl/tick), altura sobre el suelo, tope local y temperatura minima. */
+    public record FireflyVariety(float red, float green, float blue, Pattern pattern, float cruise, float altitudeMin,
+                                 float altitudeMax, int localCap, float minTemperature, boolean females, boolean jArc,
+                                 boolean sync) {
+    }
+
+    public enum PatternKind { SINGLE, BURST, GLOW }
+
+    /**
+     * Patron de luz (ms). SINGLE: un destello flashMin..flashMax y oscuridad darkMin..darkMax. BURST: countMin..countMax destellos
+     * de flash ms cada spacing ms y oscuridad. GLOW: brillo fijo flash ms con pulso +-pulse y pausa dark ms. riseMin..fallMax: la
+     * envolvente propia (0 = la comun).
+     */
+    public record Pattern(PatternKind kind, int flashMin, int flashMax, int countMin, int countMax, int spacing, int darkMin,
+                          int darkMax, float pulse, int riseMin, int riseMax, int fallMin, int fallMax) {
     }
 
     public record Spawn(

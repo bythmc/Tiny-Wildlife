@@ -151,6 +151,11 @@ final class Emitter {
         blue = savedBlue;
     }
 
+    /** Luz empaquetada de lo que sigue (la linterna usa LightTexture.FULL_BRIGHT); vuelve a la propia con setCreature o setPlain. */
+    void setLight(int packedLight) {
+        light = packedLight;
+    }
+
     /** Opacidad (0 a 255) de lo que sigue; vuelve a 255 con la proxima setCreature o setPlain. */
     void setAlpha(int value) {
         alpha = value;

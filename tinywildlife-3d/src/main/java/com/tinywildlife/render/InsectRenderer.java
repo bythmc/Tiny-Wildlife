@@ -11,6 +11,7 @@ import com.tinywildlife.creature.Creature;
 import com.tinywildlife.creature.CricketAnatomy;
 import com.tinywildlife.creature.DamselflyAnatomy;
 import com.tinywildlife.creature.DragonflyAnatomy;
+import com.tinywildlife.creature.FireflyAnatomy;
 import com.tinywildlife.creature.FlyAnatomy;
 import com.tinywildlife.creature.GrasshopperAnatomy;
 import com.tinywildlife.creature.InsectAnatomy;
@@ -52,6 +53,10 @@ public final class InsectRenderer {
     private static final float DRAGONFLY_CULL_MARGIN = 1.6f;
     /** Damisela: abdomen de 0.80 S atras del centro del torax y alas de 0.45 S; mas las ondas (0.35 bl, ~1 S). */
     private static final float DAMSELFLY_CULL_MARGIN = 1.8f;
+    /** Luciernaga: halo de hasta 0.8 bl con el cuerpo de 0.2 bl; desde el centro del torax. */
+    private static final float FIREFLY_CULL_MARGIN = 4.5f;
+    /** Tope de halos por cuadro (los mas cercanos). */
+    private static final int MAX_HALOS = 64;
     /** Por cada visible: x, y, z del cuerpo dibujado (relativos a la camara), distancia, y x, y, z logicos (para la sombra). */
     private static final int STRIDE = 7;
     private static final int INITIAL_CAPACITY = 64;
@@ -64,6 +69,8 @@ public final class InsectRenderer {
     // Reutilizados entre cuadros para no crear listas por cuadro.
     private int[] visibleIndex = new int[INITIAL_CAPACITY];
     private float[] visibleOffset = new float[INITIAL_CAPACITY * STRIDE];
+    private int[] haloSlot = new int[INITIAL_CAPACITY];
+    private float[] haloDist = new float[INITIAL_CAPACITY];
 
     private InsectRenderer(Behavior behavior, InsectModel model, InsectAnatomy spec, float cullMargin) {
         this.behavior = behavior;
@@ -102,6 +109,10 @@ public final class InsectRenderer {
 
     public static InsectRenderer forDamselflies() {
         return new InsectRenderer(Behavior.DAMSELFLY, new DamselflyModel(), DamselflyAnatomy.SPEC, DAMSELFLY_CULL_MARGIN);
+    }
+
+    public static InsectRenderer forFireflies() {
+        return new InsectRenderer(Behavior.FIREFLY, new FireflyModel(), FireflyAnatomy.SPEC, FIREFLY_CULL_MARGIN);
     }
 
     public static InsectRenderer forGrasshoppers() {
@@ -155,6 +166,9 @@ public final class InsectRenderer {
         }
         buffers.endBatch(bodyType);
 
+        if (model.hasHalos() && ClientConfig.FIREFLY_HALO.get()) {
+            drawHalos(creatures, visible, buffers, pose, partialTick, anatomy);
+        }
         if (!model.hasWings()) {
             return;
         }
@@ -169,6 +183,58 @@ public final class InsectRenderer {
                     visibleOffset[o + 3], levelOfDetail(c, visibleOffset[o + 3], anatomy));
         }
         buffers.endBatch(wingType);
+    }
+
+    /**
+     * Halos: tercer lote, despues del cuerpo, aditivo (RenderType.eyes: suma el color, no escribe profundidad, ignora la luz del
+     * mundo). Solo los MAX_HALOS mas cercanos con luz: seleccion parcial sobre arreglos reusados, sin asignaciones.
+     */
+    private void drawHalos(List<Creature> creatures, int visible, MultiBufferSource.BufferSource buffers, Matrix4f pose,
+                           float partialTick, Anatomy anatomy) {
+        int count = 0;
+        for (int n = 0; n < visible; n++) {
+            if (model.haloIntensity(creatures.get(visibleIndex[n]), partialTick) > 0f) {
+                haloSlot[count] = n;
+                haloDist[count] = visibleOffset[n * STRIDE + 3];
+                count++;
+            }
+        }
+        if (count == 0) {
+            return;
+        }
+        int drawn = Math.min(count, MAX_HALOS);
+        if (count > MAX_HALOS) {
+            for (int k = 0; k < drawn; k++) {
+                int best = k;
+                for (int m = k + 1; m < count; m++) {
+                    if (haloDist[m] < haloDist[best]) {
+                        best = m;
+                    }
+                }
+                int slot = haloSlot[k];
+                float d = haloDist[k];
+                haloSlot[k] = haloSlot[best];
+                haloDist[k] = haloDist[best];
+                haloSlot[best] = slot;
+                haloDist[best] = d;
+            }
+        }
+        model.prepareHalos();
+        RenderType haloType = RenderType.eyes(anatomy.texture());
+        VertexConsumer halos = buffers.getBuffer(haloType);
+        emitter.begin(halos, pose);
+        for (int k = 0; k < drawn; k++) {
+            int n = haloSlot[k];
+            Creature c = creatures.get(visibleIndex[n]);
+            int o = n * STRIDE;
+            float ox = visibleOffset[o];
+            float oy = visibleOffset[o + 1];
+            float oz = visibleOffset[o + 2];
+            float dist = visibleOffset[o + 3];
+            emitter.setCreature(c, ox, oy, oz, dist);
+            model.drawHalo(emitter, c, partialTick, ox, oy, oz, dist);
+        }
+        buffers.endBatch(haloType);
     }
 
     private static int levelOfDetail(Creature c, float dist, Anatomy anatomy) {
@@ -243,6 +309,8 @@ public final class InsectRenderer {
             int capacity = Math.max(needed, visibleIndex.length * 2);
             visibleIndex = Arrays.copyOf(visibleIndex, capacity);
             visibleOffset = Arrays.copyOf(visibleOffset, capacity * STRIDE);
+            haloSlot = Arrays.copyOf(haloSlot, capacity);
+            haloDist = Arrays.copyOf(haloDist, capacity);
         }
     }
 }

@@ -154,6 +154,7 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
         boolean bee = behavior == Behavior.BUMBLEBEE;
         boolean damsel = behavior == Behavior.DAMSELFLY;
         boolean odonate = behavior == Behavior.DRAGONFLY || damsel;
+        boolean firefly = behavior == Behavior.FIREFLY;
         SpeciesDef.Butterfly butterfly = root.has("butterfly")
                 ? parseButterfly(GsonHelper.getAsJsonObject(root, "butterfly"), varieties, moth, moth || bee || odonate) : null;
         if ((behavior == Behavior.BUTTERFLY || moth || bee || odonate) != (butterfly != null)) {
@@ -178,6 +179,11 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
         if (bee != (beeDef != null)) {
             throw new JsonParseException("bumblebee es obligatorio con behavior bumblebee y solo sirve con ese");
         }
+        SpeciesDef.Firefly fireflyDef = root.has("firefly")
+                ? parseFirefly(GsonHelper.getAsJsonObject(root, "firefly"), varieties) : null;
+        if (firefly != (fireflyDef != null)) {
+            throw new JsonParseException("firefly es obligatorio con behavior firefly y solo sirve con ese");
+        }
 
         return new SpeciesDef(
                 id,
@@ -201,6 +207,7 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
                 beeDef,
                 dragonflyDef,
                 damselflyDef,
+                fireflyDef,
                 root.has("prey") && GsonHelper.getAsBoolean(root, "prey"),
                 List.copyOf(varieties));
     }
@@ -575,6 +582,112 @@ public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
             throw new JsonParseException("butterfly.varieties tiene variedades que no estan en varieties");
         }
         return table;
+    }
+
+    private static SpeciesDef.Firefly parseFirefly(JsonObject json, List<VarietyDef> varieties) {
+        JsonObject f = GsonHelper.getAsJsonObject(json, "flight");
+        SpeciesDef.FireflyFlight flight = new SpeciesDef.FireflyFlight(fraction(f, "accel"), fraction(f, "brake"),
+                positive(f, "turn_max"), positive(f, "hidden_distance"));
+        int avoidFrom = GsonHelper.getAsInt(json, "light_avoid_from");
+        int dimTo = GsonHelper.getAsInt(json, "light_dim_to");
+        int checkTicks = GsonHelper.getAsInt(json, "light_check_ticks");
+        if (avoidFrom < 0 || dimTo <= avoidFrom || dimTo > 15 || checkTicks < 1) {
+            throw new JsonParseException("firefly: 0 <= light_avoid_from < light_dim_to <= 15, light_check_ticks desde 1");
+        }
+        JsonObject e = GsonHelper.getAsJsonObject(json, "envelope");
+        int[] rise = intPair(e, "rise_ms");
+        int[] fall = intPair(e, "fall_ms");
+        SpeciesDef.Envelope envelope = new SpeciesDef.Envelope(rise[0], rise[1], fall[0], fall[1], fraction(e, "jitter"));
+        JsonObject j = GsonHelper.getAsJsonObject(json, "j_arc");
+        SpeciesDef.JArc jArc = new SpeciesDef.JArc(positive(j, "down"), GsonHelper.getAsInt(j, "down_ticks"), positive(j, "up"),
+                GsonHelper.getAsInt(j, "up_ticks"));
+        JsonObject d = GsonHelper.getAsJsonObject(json, "drop");
+        int[] still = intPair(d, "still_ticks");
+        int fade = GsonHelper.getAsInt(d, "fade_ticks");
+        if (fade < 1 || jArc.downTicks() < 1 || jArc.upTicks() < 1) {
+            throw new JsonParseException("firefly: drop.fade_ticks y j_arc.*_ticks desde 1");
+        }
+        SpeciesDef.Drop drop = new SpeciesDef.Drop(fade, positive(d, "gravity"), still[0], still[1]);
+        JsonObject g = GsonHelper.getAsJsonObject(json, "dialogue");
+        int[] delay = intPair(g, "delay_ms");
+        float[] land = floatPair(g, "land_distance");
+        int[] stay = intPair(g, "stay_ticks");
+        SpeciesDef.Dialogue dialogue = new SpeciesDef.Dialogue(positive(g, "radius"), fraction(g, "answer_chance"), delay[0],
+                delay[1], GsonHelper.getAsInt(g, "refractory_ticks"), GsonHelper.getAsInt(g, "cluster_cap"), land[0], land[1],
+                stay[0], stay[1], GsonHelper.getAsInt(g, "female_rest_ticks"));
+        JsonObject s = GsonHelper.getAsJsonObject(json, "sync");
+        float[] period = floatPair(s, "period_s");
+        SpeciesDef.Sync sync = new SpeciesDef.Sync(positive(s, "cell"), positive(s, "coupling"), period[0], period[1],
+                fraction(s, "period_jitter"), fraction(s, "skip_chance"));
+        JsonObject h = GsonHelper.getAsJsonObject(json, "habitat");
+        List<String> plants = strings(h, "plants");
+        if (plants.isEmpty()) {
+            throw new JsonParseException("firefly.habitat: plants no vacia");
+        }
+        java.util.Set<String> waterVarieties = java.util.Set.copyOf(strings(h, "water_varieties"));
+        SpeciesDef.Habitat habitat = new SpeciesDef.Habitat(Matchers.blocks(plants), GsonHelper.getAsInt(h, "plant_radius"),
+                positive(h, "plant_factor"), GsonHelper.getAsInt(h, "water_radius"), positive(h, "water_factor"), waterVarieties);
+        List<String> perches = strings(json, "perches");
+        if (perches.isEmpty()) {
+            throw new JsonParseException("firefly: perches no vacia");
+        }
+
+        JsonObject table = GsonHelper.getAsJsonObject(json, "varieties");
+        Map<String, SpeciesDef.FireflyVariety> out = new LinkedHashMap<>();
+        for (VarietyDef v : varieties) {
+            if (!table.has(v.id())) {
+                throw new JsonParseException("firefly.varieties: falta la variedad " + v.id());
+            }
+            out.put(v.id(), parseFireflyVariety(GsonHelper.getAsJsonObject(table, v.id()), v.id()));
+        }
+        for (String id : waterVarieties) {
+            if (!out.containsKey(id)) {
+                throw new JsonParseException("firefly.habitat.water_varieties: variedad desconocida " + id);
+            }
+        }
+        return new SpeciesDef.Firefly(flight, fraction(json, "female_share"), avoidFrom, dimTo, checkTicks,
+                fraction(json, "swarm_pull"), positive(json, "swarm_max"), envelope, jArc, drop,
+                fraction(json, "dawn_activity"), dialogue, sync, habitat, Matchers.blocks(perches), Map.copyOf(out));
+    }
+
+    private static SpeciesDef.FireflyVariety parseFireflyVariety(JsonObject v, String id) {
+        String hex = GsonHelper.getAsString(GsonHelper.getAsJsonObject(v, "light"), "color");
+        if (!hex.matches("#[0-9a-fA-F]{6}")) {
+            throw new JsonParseException("firefly." + id + ".light.color invalido: " + hex);
+        }
+        int rgb = Integer.parseInt(hex.substring(1), 16);
+        JsonObject p = GsonHelper.getAsJsonObject(v, "pattern");
+        String type = GsonHelper.getAsString(p, "type");
+        SpeciesDef.PatternKind kind = switch (type) {
+            case "single" -> SpeciesDef.PatternKind.SINGLE;
+            case "burst" -> SpeciesDef.PatternKind.BURST;
+            case "glow" -> SpeciesDef.PatternKind.GLOW;
+            default -> throw new JsonParseException("firefly." + id + ".pattern.type espera single, burst o glow: " + type);
+        };
+        int[] flash = intPair(p, "flash_ms");
+        int[] dark = intPair(p, "dark_ms");
+        int[] count = kind == SpeciesDef.PatternKind.BURST ? intPair(p, "count") : new int[] {1, 1};
+        int spacing = kind == SpeciesDef.PatternKind.BURST ? GsonHelper.getAsInt(p, "spacing_ms") : 0;
+        if (kind == SpeciesDef.PatternKind.BURST && spacing <= flash[1]) {
+            throw new JsonParseException("firefly." + id + ".pattern: spacing_ms mayor que flash_ms");
+        }
+        int[] rise = p.has("rise_ms") ? intPair(p, "rise_ms") : new int[] {0, 0};
+        int[] fall = p.has("fall_ms") ? intPair(p, "fall_ms") : new int[] {0, 0};
+        float pulse = kind == SpeciesDef.PatternKind.GLOW ? fraction(p, "pulse") : 0f;
+        SpeciesDef.Pattern pattern = new SpeciesDef.Pattern(kind, flash[0], flash[1], count[0], count[1], spacing, dark[0], dark[1],
+                pulse, rise[0], rise[1], fall[0], fall[1]);
+        float[] altitude = floatPair(v, "altitude");
+        int localCap = GsonHelper.getAsInt(v, "local_cap");
+        if (localCap < 1) {
+            throw new JsonParseException("firefly." + id + ".local_cap desde 1");
+        }
+        boolean sync = GsonHelper.getAsBoolean(v, "sync", false);
+        if (sync && kind != SpeciesDef.PatternKind.BURST) {
+            throw new JsonParseException("firefly." + id + ": sync solo con pattern burst");
+        }
+        return new SpeciesDef.FireflyVariety(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, pattern,
+                positive(v, "cruise"), altitude[0], altitude[1], localCap, GsonHelper.getAsFloat(v, "min_temperature"),
+                GsonHelper.getAsBoolean(v, "females"), GsonHelper.getAsBoolean(v, "j_arc", false), sync);
     }
 
     private static float positive(JsonObject json, String key) {

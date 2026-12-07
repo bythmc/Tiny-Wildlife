@@ -20,7 +20,9 @@ public enum Behavior {
     BUMBLEBEE("bumblebee"),
     /** Libelula: caza desde la percha, patrulla y persecucion territorial, puesta sobre el agua y guardia. */
     DRAGONFLY("dragonfly"),
-    DAMSELFLY("damselfly");
+    DAMSELFLY("damselfly"),
+    /** Luciernaga: vuelo lento con destellos por variedad, dialogo macho-hembra, sincronia (verde) y caida de susto. */
+    FIREFLY("firefly");
 
     private final String id;
 

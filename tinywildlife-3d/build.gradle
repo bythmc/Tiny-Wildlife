@@ -3,7 +3,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
-version = '0.1.65-damisela'
+version = '0.1.66-luciernaga'
 group = 'com.tinywildlife'
 
 base {

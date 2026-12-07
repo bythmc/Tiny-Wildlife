@@ -3,6 +3,7 @@ package com.tinywildlife.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.tinywildlife.creature.FireflyState;
 import com.tinywildlife.ecology.VarietyDef;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -21,7 +22,7 @@ import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-/** /tinywildlife summon|clear [entity] [amount]. Corre en el cliente: no toca ningun servidor. */
+/** /tinywildlife summon entity [amount] | [variety [amount] | [sex [amount]]], clear [entity]. Corre en el cliente: no toca ningun servidor. */
 public final class WildlifeCommand {
     private static final int MAX_SUMMON = 64;
     /** corner_cobweb: una por comando. Pedir mas no suma, y se avisa. */
@@ -48,6 +49,10 @@ public final class WildlifeCommand {
         return SharedSuggestionProvider.suggest(ids, builder);
     };
 
+    /** Sexo (solo la luciernaga lo usa): macho/male o hembra/female. */
+    private static final SuggestionProvider<CommandSourceStack> SEXES = (context, builder) ->
+            SharedSuggestionProvider.suggest(List.of("macho", "hembra"), builder);
+
     private WildlifeCommand() {
     }
 
@@ -57,19 +62,30 @@ public final class WildlifeCommand {
                 .then(Commands.literal("summon")
                         .then(Commands.argument("entity", ResourceLocationArgument.id())
                                 .suggests(SPECIES_IDS)
-                                .executes(ctx -> summon(ctx, manager, webs, null, 1))
+                                .executes(ctx -> summon(ctx, manager, webs, null, null, 1))
                                 // amount va antes que variety: con "3" ganan los dos al parsear y brigadier se queda con el primero.
                                 .then(Commands.argument("amount", IntegerArgumentType.integer(1, MAX_SUMMON))
-                                        .executes(ctx -> summon(ctx, manager, webs, null,
+                                        .executes(ctx -> summon(ctx, manager, webs, null, null,
                                                 IntegerArgumentType.getInteger(ctx, "amount"))))
                                 .then(Commands.argument("variety", StringArgumentType.word())
                                         .suggests(VARIETY_IDS)
                                         .executes(ctx -> summon(ctx, manager, webs,
-                                                StringArgumentType.getString(ctx, "variety"), 1))
+                                                StringArgumentType.getString(ctx, "variety"), null, 1))
                                         .then(Commands.argument("amount", IntegerArgumentType.integer(1, MAX_SUMMON))
                                                 .executes(ctx -> summon(ctx, manager, webs,
+                                                        StringArgumentType.getString(ctx, "variety"), null,
+                                                        IntegerArgumentType.getInteger(ctx, "amount"))))
+                                        // amount va antes que sex por lo mismo que arriba: "3" tambien es una palabra.
+                                        .then(Commands.argument("sex", StringArgumentType.word())
+                                                .suggests(SEXES)
+                                                .executes(ctx -> summon(ctx, manager, webs,
                                                         StringArgumentType.getString(ctx, "variety"),
-                                                        IntegerArgumentType.getInteger(ctx, "amount")))))))
+                                                        StringArgumentType.getString(ctx, "sex"), 1))
+                                                .then(Commands.argument("amount", IntegerArgumentType.integer(1, MAX_SUMMON))
+                                                        .executes(ctx -> summon(ctx, manager, webs,
+                                                                StringArgumentType.getString(ctx, "variety"),
+                                                                StringArgumentType.getString(ctx, "sex"),
+                                                                IntegerArgumentType.getInteger(ctx, "amount"))))))))
                 .then(Commands.literal("clear")
                         .executes(ctx -> clear(manager, webs, null))
                         .then(Commands.argument("entity", ResourceLocationArgument.id())
@@ -79,7 +95,7 @@ public final class WildlifeCommand {
     }
 
     private static int summon(CommandContext<CommandSourceStack> ctx, CreatureManager manager, WebManager webs,
-                              String varietyId, int amount) {
+                              String varietyId, String sexId, int amount) {
         ResourceLocation id = ResourceLocationArgument.getId(ctx, "entity");
         if (WebManager.isWebId(id)) {
             return summonWeb(webs, amount);
@@ -101,7 +117,25 @@ public final class WildlifeCommand {
                 return 0;
             }
         }
-        int placed = manager.summon(species, variety, amount);
+        int sex = -1;
+        if (sexId != null) {
+            sex = switch (sexId) {
+                case "macho", "male" -> 0;
+                case "hembra", "female" -> 1;
+                default -> -2;
+            };
+            if (sex == -2) {
+                say(Component.translatable("command.tinywildlife.unknown_sex", sexId));
+                return 0;
+            }
+        }
+        int placed;
+        FireflyState.forceSex(sex);
+        try {
+            placed = manager.summon(species, variety, amount);
+        } finally {
+            FireflyState.forceSex(-1);
+        }
         if (placed == 0) {
             say(Component.translatable(species.hang() != null
                     ? "command.tinywildlife.no_ceiling" : "command.tinywildlife.no_ground"));

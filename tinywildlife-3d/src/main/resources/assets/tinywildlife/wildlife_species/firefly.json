@@ -1,0 +1,108 @@
+{
+  "behavior": "firefly",
+  "anatomy": "firefly",
+  "body_length": 0.20,
+  "biomes": [],
+  "grounds": [],
+  "spawn": {
+    "weight": 1.0,
+    "local_radius": 24,
+    "local_cap": 16,
+    "min_spacing": 0.8,
+    "min_distance": 6,
+    "max_distance": 40,
+    "interval_ticks": 100
+  },
+  "activity": {"dawn": 0.1, "day": 0.0, "dusk": 1.0, "night": 1.0, "rain": 0.0},
+  "pace": {
+    "stalk_ticks": [60, 240],
+    "burst_ticks": [6, 24],
+    "pause_ticks": [8, 40],
+    "prowl_speed": 0.02,
+    "dash_speed": 0.03,
+    "flee_speed": 0.03,
+    "alert_radius": 2.0,
+    "panic_radius": 1.0
+  },
+  "climb": {
+    "chance": 0.0,
+    "flee_chance": 0.0,
+    "max_height": 0.0,
+    "ceiling": false,
+    "speed_factor": 1.0,
+    "surfaces": [],
+    "exclude": []
+  },
+  "firefly": {
+    "flight": {"accel": 0.1, "brake": 0.15, "turn_max": 0.12, "hidden_distance": 36},
+    "female_share": 0.35,
+    "light_avoid_from": 6,
+    "light_dim_to": 12,
+    "light_check_ticks": 10,
+    "swarm_pull": 0.08,
+    "swarm_max": 10,
+    "envelope": {"rise_ms": [80, 150], "fall_ms": [250, 400], "jitter": 0.12},
+    "j_arc": {"down": 0.01, "down_ticks": 6, "up": 0.02, "up_ticks": 8},
+    "drop": {"fade_ticks": 4, "gravity": 0.03, "still_ticks": [100, 240]},
+    "dawn_activity": 0.15,
+    "dialogue": {
+      "radius": 8,
+      "answer_chance": 0.5,
+      "delay_ms": [1600, 2200],
+      "refractory_ticks": 200,
+      "cluster_cap": 4,
+      "land_distance": [0.3, 0.8],
+      "stay_ticks": [120, 300],
+      "female_rest_ticks": 600
+    },
+    "sync": {"cell": 10, "coupling": 0.03, "period_s": [9, 13], "period_jitter": 0.1, "skip_chance": 0.15},
+    "habitat": {
+      "plants": ["minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern", "#minecraft:flowers"],
+      "plant_radius": 3,
+      "plant_factor": 2.0,
+      "water_radius": 8,
+      "water_factor": 1.5,
+      "water_varieties": ["green"]
+    },
+    "perches": ["minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern", "#minecraft:flowers", "minecraft:sugar_cane",
+                "#minecraft:leaves"],
+    "varieties": {
+      "yellow": {
+        "light": {"color": "#C8E640"},
+        "pattern": {"type": "single", "flash_ms": [350, 500], "dark_ms": [6000, 10000]},
+        "cruise": 0.030, "altitude": [0.5, 2.5], "local_cap": 8, "min_temperature": 0.3, "females": true, "j_arc": true
+      },
+      "green": {
+        "light": {"color": "#7CFF5A"},
+        "pattern": {"type": "burst", "flash_ms": [150, 150], "count": [5, 8], "spacing_ms": 400, "dark_ms": [6000, 10000]},
+        "cruise": 0.028, "altitude": [0.8, 3.0], "local_cap": 16, "min_temperature": 0.5, "females": true, "sync": true
+      },
+      "forest_blue": {
+        "light": {"color": "#7FD6FF"},
+        "pattern": {"type": "glow", "flash_ms": [30000, 40000], "dark_ms": [10000, 20000], "pulse": 0.15,
+                    "rise_ms": [1500, 2500], "fall_ms": [2000, 3000]},
+        "cruise": 0.020, "altitude": [0.1, 1.0], "local_cap": 8, "min_temperature": 0.0, "females": false
+      }
+    }
+  },
+  "varieties": [
+    {
+      "id": "yellow", "tint": "#FFFFFF", "size": [0.9, 1.1], "weight": 1.0,
+      "biomes": ["minecraft:plains", "minecraft:forest", "minecraft:meadow", "minecraft:flower_forest", "minecraft:birch_forest",
+                 "minecraft:savanna"],
+      "activity": {"dawn": 0.1, "day": 0.0, "dusk": 1.0, "night": 0.7, "rain": 0.0}
+    },
+    {
+      "id": "green", "tint": "#FFFFFF", "size": [0.9, 1.1], "weight": 1.0,
+      "biomes": ["minecraft:swamp", "minecraft:mangrove_swamp", "minecraft:jungle", "minecraft:bamboo_jungle",
+                 "minecraft:sparse_jungle"],
+      "activity": {"dawn": 0.1, "day": 0.0, "dusk": 1.0, "night": 0.7, "rain": 0.0}
+    },
+    {
+      "id": "forest_blue", "tint": "#FFFFFF", "size": [0.9, 1.1], "weight": 1.0,
+      "biomes": ["minecraft:dark_forest", "minecraft:taiga", "minecraft:old_growth_pine_taiga",
+                 "minecraft:old_growth_spruce_taiga"],
+      "activity": {"dawn": 0.1, "day": 0.0, "dusk": 0.6, "night": 1.0, "rain": 0.0}
+    }
+  ]
+}

@@ -129,6 +129,23 @@ abstract class InsectModel {
         return false;
     }
 
+    /** Lote aditivo de halos (luciernaga). Las especies sin luz no dibujan nada. */
+    boolean hasHalos() {
+        return false;
+    }
+
+    /** Una vez por cuadro, antes del lote de halos (lee la config). */
+    void prepareHalos() {
+    }
+
+    /** Intensidad del halo de c (0 = sin halo): sirve para elegir los que se dibujan. */
+    float haloIntensity(Creature c, float partialTick) {
+        return 0f;
+    }
+
+    void drawHalo(Emitter em, Creature c, float partialTick, float ox, float oy, float oz, float dist) {
+    }
+
     /** true si la posicion de la criatura es el punto de contacto con la superficie; false si es el centro del torax. */
     boolean contactOrigin() {
         return false;

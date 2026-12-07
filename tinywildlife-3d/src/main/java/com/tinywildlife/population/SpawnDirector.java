@@ -72,6 +72,7 @@ final class SpawnDirector {
     private final MothSpawner moths = new MothSpawner(this);
     private final BumblebeeSpawner bumblebees = new BumblebeeSpawner(this);
     private final DragonflySpawner dragonflies = new DragonflySpawner(this);
+    private final FireflySpawner fireflies = new FireflySpawner(this);
     /** Variedad que pidio el comando summon (null fuera del comando o sin variedad). */
     private VarietyDef forcedVariety;
     private int cooldown = INITIAL_COOLDOWN_TICKS;
@@ -125,6 +126,8 @@ final class SpawnDirector {
                             ? moths.tryNatural(manager, level, player, sense, species, activity)
                     : species.bumblebee() != null
                             ? bumblebees.tryNatural(manager, level, player, sense, species, activity)
+                    : species.firefly() != null
+                            ? fireflies.tryNatural(manager, level, player, sense, species, activity)
                     : species.dragonfly() != null || species.damselfly() != null
                             ? dragonflies.tryNatural(manager, level, player, sense, species, activity)
                     : species.butterfly() != null
