@@ -1,0 +1,130 @@
+package com.tinywildlife.command;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.tinywildlife.ecology.SpeciesDef;
+import com.tinywildlife.ecology.SpeciesRegistry;
+import com.tinywildlife.population.CreatureManager;
+import com.tinywildlife.web.WebManager;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+
+/** /tinywildlife summon|clear [entity] [amount]. Corre en el cliente: no toca ningun servidor. */
+public final class WildlifeCommand {
+    private static final int MAX_SUMMON = 64;
+    /** corner_cobweb: una por comando. Pedir mas no suma, y se avisa. */
+    private static final int WEB_LIMIT = 1;
+
+    private static final SuggestionProvider<CommandSourceStack> SPECIES_IDS = (context, builder) -> {
+        List<ResourceLocation> ids = new ArrayList<>();
+        for (SpeciesDef def : SpeciesRegistry.all()) {
+            ids.add(def.id());
+        }
+        ids.add(WebManager.ID);
+        return SharedSuggestionProvider.suggestResource(ids, builder);
+    };
+
+    private WildlifeCommand() {
+    }
+
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CreatureManager manager,
+                                WebManager webs) {
+        dispatcher.register(Commands.literal("tinywildlife")
+                .then(Commands.literal("summon")
+                        .then(Commands.argument("entity", ResourceLocationArgument.id())
+                                .suggests(SPECIES_IDS)
+                                .executes(ctx -> summon(ctx, manager, webs, 1))
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(1, MAX_SUMMON))
+                                        .executes(ctx -> summon(ctx, manager, webs,
+                                                IntegerArgumentType.getInteger(ctx, "amount"))))))
+                .then(Commands.literal("clear")
+                        .executes(ctx -> clear(manager, webs, null))
+                        .then(Commands.argument("entity", ResourceLocationArgument.id())
+                                .suggests(SPECIES_IDS)
+                                .executes(ctx -> clear(manager, webs,
+                                        ResourceLocationArgument.getId(ctx, "entity"))))));
+    }
+
+    private static int summon(CommandContext<CommandSourceStack> ctx, CreatureManager manager, WebManager webs,
+                              int amount) {
+        ResourceLocation id = ResourceLocationArgument.getId(ctx, "entity");
+        if (WebManager.isWebId(id)) {
+            return summonWeb(webs, amount);
+        }
+        SpeciesDef species = SpeciesRegistry.find(id);
+        if (species == null) {
+            say(Component.translatable("command.tinywildlife.unknown_species", id.toString()));
+            return 0;
+        }
+        int placed = manager.summon(species, amount);
+        if (placed == 0) {
+            say(Component.translatable(species.hang() != null
+                    ? "command.tinywildlife.no_ceiling" : "command.tinywildlife.no_ground"));
+            return 0;
+        }
+        say(Component.translatable("command.tinywildlife.summoned", placed, speciesName(species)));
+        return placed;
+    }
+
+    /** Una telarana por comando, y solo si hay una esquina de tres caras a la vista. */
+    private static int summonWeb(WebManager webs, int amount) {
+        if (amount > WEB_LIMIT) {
+            say(Component.translatable("command.tinywildlife.web_limit", WEB_LIMIT));
+        }
+        int result = webs.summon(Minecraft.getInstance());
+        switch (result) {
+            case WebManager.PLACED -> say(Component.translatable("command.tinywildlife.web_placed"));
+            case WebManager.AT_CAP -> say(Component.translatable("command.tinywildlife.web_cap", webs.size()));
+            case WebManager.DISABLED -> say(Component.translatable("command.tinywildlife.webs_off"));
+            default -> say(Component.translatable("command.tinywildlife.no_corner"));
+        }
+        return result == WebManager.PLACED ? 1 : 0;
+    }
+
+    private static int clear(CreatureManager manager, WebManager webs, ResourceLocation id) {
+        if (id != null && WebManager.isWebId(id)) {
+            int removedWebs = webs.clear();
+            say(Component.translatable("command.tinywildlife.webs_cleared", removedWebs));
+            return removedWebs;
+        }
+        SpeciesDef species = null;
+        if (id != null) {
+            species = SpeciesRegistry.find(id);
+            if (species == null) {
+                say(Component.translatable("command.tinywildlife.unknown_species", id.toString()));
+                return 0;
+            }
+        }
+        int removed = manager.clear(species);
+        say(Component.translatable("command.tinywildlife.cleared", removed));
+        if (id == null) {
+            // Sin argumento se limpia todo lo de Tiny Wildlife, telaranas incluidas.
+            int removedWebs = webs.clear();
+            say(Component.translatable("command.tinywildlife.webs_cleared", removedWebs));
+            return removed + removedWebs;
+        }
+        return removed;
+    }
+
+    private static Component speciesName(SpeciesDef species) {
+        ResourceLocation id = species.id();
+        return Component.translatable("species." + id.getNamespace() + "." + id.getPath());
+    }
+
+    private static void say(Component message) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            player.displayClientMessage(message, false);
+        }
+    }
+}

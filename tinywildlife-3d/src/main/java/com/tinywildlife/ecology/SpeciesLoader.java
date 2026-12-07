@@ -1,0 +1,505 @@
+package com.tinywildlife.ecology;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.tinywildlife.TinyWildlife;
+import com.tinywildlife.creature.Anatomies;
+import com.tinywildlife.creature.Anatomy;
+import com.tinywildlife.creature.Behavior;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.util.profiling.ProfilerFiller;
+
+/** Lee assets/&lt;namespace&gt;/wildlife_species/*.json. Un archivo roto se descarta sin tirar abajo el resto. */
+public final class SpeciesLoader extends SimpleJsonResourceReloadListener {
+    /** Tope del escaneo de agua cercana de las voladoras: es el paso mas caro de su aparicion. */
+    private static final int MAX_WATER_RADIUS = 8;
+    private static final int MAX_WATER_HEIGHT = 4;
+    private static final String DIRECTORY = "wildlife_species";
+
+    public SpeciesLoader() {
+        super(new Gson(), DIRECTORY);
+    }
+
+    @Override
+    protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager resources, ProfilerFiller profiler) {
+        Map<ResourceLocation, SpeciesDef> loaded = new LinkedHashMap<>();
+        for (Map.Entry<ResourceLocation, JsonElement> file : files.entrySet()) {
+            try {
+                JsonObject root = GsonHelper.convertToJsonObject(file.getValue(), "species");
+                loaded.put(file.getKey(), parse(file.getKey(), root));
+            } catch (RuntimeException ex) {
+                TinyWildlife.LOGGER.error("Especie {} ignorada: {}", file.getKey(), ex.getMessage());
+            }
+        }
+        SpeciesRegistry.replace(loaded);
+        TinyWildlife.LOGGER.info("Especies cargadas: {}", loaded.size());
+    }
+
+    private static SpeciesDef parse(ResourceLocation id, JsonObject root) {
+        String behaviorName = GsonHelper.getAsString(root, "behavior");
+        Behavior behavior = Behavior.byName(behaviorName);
+        if (behavior == null) {
+            throw new JsonParseException("behavior desconocido: " + behaviorName);
+        }
+        String anatomyName = GsonHelper.getAsString(root, "anatomy");
+        Anatomy anatomy = Anatomies.byName(anatomyName);
+        if (anatomy == null) {
+            throw new JsonParseException("anatomy desconocida: " + anatomyName);
+        }
+        float bodyLength = GsonHelper.getAsFloat(root, "body_length");
+        if (bodyLength <= 0f) {
+            throw new JsonParseException("body_length tiene que ser mayor que 0");
+        }
+
+        JsonObject spawnJson = GsonHelper.getAsJsonObject(root, "spawn");
+        SpeciesDef.Spawn spawn = new SpeciesDef.Spawn(
+                GsonHelper.getAsFloat(spawnJson, "weight"),
+                GsonHelper.getAsInt(spawnJson, "local_radius"),
+                GsonHelper.getAsInt(spawnJson, "local_cap"),
+                GsonHelper.getAsFloat(spawnJson, "min_spacing"),
+                GsonHelper.getAsInt(spawnJson, "min_distance"),
+                GsonHelper.getAsInt(spawnJson, "max_distance"),
+                GsonHelper.getAsInt(spawnJson, "interval_ticks"));
+        if (spawn.maxDistance() <= spawn.minDistance()) {
+            throw new JsonParseException("max_distance tiene que ser mayor que min_distance");
+        }
+
+        JsonObject activityJson = GsonHelper.getAsJsonObject(root, "activity");
+        SpeciesDef.Activity activity = new SpeciesDef.Activity(
+                GsonHelper.getAsFloat(activityJson, "dawn"),
+                GsonHelper.getAsFloat(activityJson, "day"),
+                GsonHelper.getAsFloat(activityJson, "dusk"),
+                GsonHelper.getAsFloat(activityJson, "night"),
+                GsonHelper.getAsFloat(activityJson, "rain"));
+
+        JsonObject paceJson = GsonHelper.getAsJsonObject(root, "pace");
+        int[] stalk = intPair(paceJson, "stalk_ticks");
+        int[] burst = intPair(paceJson, "burst_ticks");
+        int[] pause = intPair(paceJson, "pause_ticks");
+        SpeciesDef.Pace pace = new SpeciesDef.Pace(
+                stalk[0], stalk[1], burst[0], burst[1], pause[0], pause[1],
+                GsonHelper.getAsFloat(paceJson, "prowl_speed"),
+                GsonHelper.getAsFloat(paceJson, "dash_speed"),
+                GsonHelper.getAsFloat(paceJson, "flee_speed"),
+                GsonHelper.getAsFloat(paceJson, "alert_radius"),
+                GsonHelper.getAsFloat(paceJson, "panic_radius"));
+
+        JsonObject climbJson = GsonHelper.getAsJsonObject(root, "climb");
+        float climbChance = GsonHelper.getAsFloat(climbJson, "chance");
+        float fleeChance = GsonHelper.getAsFloat(climbJson, "flee_chance");
+        float speedFactor = GsonHelper.getAsFloat(climbJson, "speed_factor");
+        if (climbChance < 0f || climbChance > 1f || fleeChance < 0f || fleeChance > 1f) {
+            throw new JsonParseException("chance y flee_chance van de 0 a 1");
+        }
+        if (speedFactor <= 0f) {
+            throw new JsonParseException("speed_factor tiene que ser mayor que 0");
+        }
+        List<String> excludedBlocks = strings(climbJson, "exclude");
+        SpeciesDef.Climb climb = new SpeciesDef.Climb(
+                climbChance,
+                fleeChance,
+                Math.max(0f, GsonHelper.getAsFloat(climbJson, "max_height")),
+                GsonHelper.getAsBoolean(climbJson, "ceiling"),
+                speedFactor,
+                Matchers.blocks(strings(climbJson, "surfaces")),
+                // Sin lista de exclusion no se excluye nada (a diferencia de las demas listas, vacia no es "todo").
+                excludedBlocks.isEmpty() ? state -> false : Matchers.blocks(excludedBlocks));
+
+        SpeciesDef.Altitude altitude = root.has("altitude")
+                ? parseAltitude(GsonHelper.getAsJsonObject(root, "altitude"))
+                : SpeciesDef.Altitude.ANY;
+        SpeciesDef.Cave cave = root.has("cave") ? parseCave(GsonHelper.getAsJsonObject(root, "cave")) : null;
+        SpeciesDef.Hang hang = root.has("hang") ? parseHang(GsonHelper.getAsJsonObject(root, "hang")) : null;
+        if (behavior == Behavior.DANGLER) {
+            if (cave == null || hang == null) {
+                throw new JsonParseException("un dangler necesita cave y hang");
+            }
+            if (anatomy.dangle() == null) {
+                throw new JsonParseException("la anatomia " + anatomyName + " no sabe colgar de un hilo");
+            }
+        } else if (hang != null) {
+            throw new JsonParseException("hang solo sirve con behavior dangler");
+        } else if (cave != null && behavior != Behavior.HOPPER) {
+            throw new JsonParseException("cave solo sirve con behavior dangler o hopper");
+        } else if (cave != null && cave.hangWeight() > 0f) {
+            throw new JsonParseException("cave.hang_weight tiene que ser 0 en una saltadora (no cuelga de un hilo)");
+        }
+        SpeciesDef.Ambush ambush = root.has("ambush") ? parseAmbush(GsonHelper.getAsJsonObject(root, "ambush")) : null;
+        if ((behavior == Behavior.AMBUSHER) != (ambush != null)) {
+            throw new JsonParseException("ambush es obligatorio con behavior ambusher y solo sirve con ese");
+        }
+        SpeciesDef.Flyer flyer = root.has("flyer") ? parseFlyer(GsonHelper.getAsJsonObject(root, "flyer")) : null;
+        if ((behavior == Behavior.FLYER) != (flyer != null)) {
+            throw new JsonParseException("flyer es obligatorio con behavior flyer y solo sirve con ese");
+        }
+        SpeciesDef.Hopper hopper = root.has("hopper") ? parseHopper(GsonHelper.getAsJsonObject(root, "hopper")) : null;
+        if ((behavior == Behavior.HOPPER) != (hopper != null)) {
+            throw new JsonParseException("hopper es obligatorio con behavior hopper y solo sirve con ese");
+        }
+
+        List<VarietyDef> varieties = new ArrayList<>();
+        for (JsonElement element : GsonHelper.getAsJsonArray(root, "varieties")) {
+            varieties.add(parseVariety(GsonHelper.convertToJsonObject(element, "variety")));
+        }
+        if (varieties.isEmpty()) {
+            throw new JsonParseException("la especie necesita al menos una variedad");
+        }
+
+        return new SpeciesDef(
+                id,
+                behavior,
+                anatomy,
+                bodyLength,
+                Matchers.biomes(strings(root, "biomes")),
+                Matchers.blocks(strings(root, "grounds")),
+                spawn,
+                activity,
+                pace,
+                climb,
+                altitude,
+                cave,
+                hang,
+                ambush,
+                flyer,
+                hopper,
+                root.has("prey") && GsonHelper.getAsBoolean(root, "prey"),
+                List.copyOf(varieties));
+    }
+
+    private static SpeciesDef.Ambush parseAmbush(JsonObject json) {
+        float buriedChance = GsonHelper.getAsFloat(json, "buried_chance");
+        float detectRadius = GsonHelper.getAsFloat(json, "detect_radius");
+        int minColumn = GsonHelper.getAsInt(json, "min_column");
+        int waterRadius = GsonHelper.getAsInt(json, "water_radius");
+        int waterHeight = GsonHelper.getAsInt(json, "water_height");
+        float[] patience = floatPair(json, "patience");
+        boolean valid = buriedChance >= 0f && buriedChance <= 1f && detectRadius > 0f && minColumn >= 1
+                && waterRadius >= 0 && waterHeight >= 0;
+        if (!valid) {
+            throw new JsonParseException("ambush invalido: buried_chance de 0 a 1, detect_radius > 0, min_column >= 1, "
+                    + "water_radius y water_height >= 0");
+        }
+        if (patience[0] <= 0f || patience[1] < patience[0]) {
+            throw new JsonParseException("ambush invalido: patience espera [minimo, maximo] con minimo > 0");
+        }
+        return new SpeciesDef.Ambush(buriedChance, detectRadius, minColumn, waterRadius, waterHeight,
+                patience[0], patience[1]);
+    }
+
+    private static SpeciesDef.Altitude parseAltitude(JsonObject json) {
+        int minY = GsonHelper.getAsInt(json, "min_y");
+        int maxY = GsonHelper.getAsInt(json, "max_y");
+        int fade = GsonHelper.getAsInt(json, "fade");
+        if (maxY <= minY || fade < 0) {
+            throw new JsonParseException("altitude invalida: max_y tiene que superar a min_y y fade no puede ser negativo");
+        }
+        return new SpeciesDef.Altitude(minY, maxY, fade);
+    }
+
+    private static SpeciesDef.Cave parseCave(JsonObject json) {
+        int minDepth = GsonHelper.getAsInt(json, "min_depth");
+        int maxBlockLight = GsonHelper.getAsInt(json, "max_block_light");
+        int ceilingScan = GsonHelper.getAsInt(json, "ceiling_scan");
+        float hangWeight = GsonHelper.getAsFloat(json, "hang_weight");
+        float perchWeight = GsonHelper.getAsFloat(json, "perch_weight");
+        float groundWeight = GsonHelper.getAsFloat(json, "ground_weight");
+        if (minDepth < 0 || maxBlockLight < 0 || maxBlockLight > 15 || ceilingScan < 4) {
+            throw new JsonParseException("cave invalida: min_depth >= 0, max_block_light de 0 a 15, ceiling_scan >= 4");
+        }
+        if (hangWeight < 0f || perchWeight < 0f || groundWeight < 0f
+                || hangWeight + perchWeight + groundWeight <= 0f) {
+            throw new JsonParseException("cave invalida: los pesos de aparicion no pueden ser negativos ni sumar 0");
+        }
+        return new SpeciesDef.Cave(minDepth, maxBlockLight, ceilingScan, hangWeight, perchWeight, groundWeight);
+    }
+
+    private static SpeciesDef.Hang parseHang(JsonObject json) {
+        float minDrop = GsonHelper.getAsFloat(json, "min_drop");
+        float maxDrop = GsonHelper.getAsFloat(json, "max_drop");
+        if (minDrop <= 0f || maxDrop < minDrop) {
+            throw new JsonParseException("hang invalido: min_drop > 0 y max_drop >= min_drop");
+        }
+        float[] clearance = floatPair(json, "floor_clearance");
+        float[] startle = floatPair(json, "startle_drop");
+        int[] perch = intPair(json, "perch_ticks");
+        float rappel = GsonHelper.getAsFloat(json, "rappel_speed");
+        float startleSpeed = GsonHelper.getAsFloat(json, "startle_speed");
+        float reel = GsonHelper.getAsFloat(json, "reel_speed");
+        if (rappel <= 0f || startleSpeed <= 0f || reel <= 0f) {
+            throw new JsonParseException("hang invalido: las velocidades tienen que ser positivas");
+        }
+        return new SpeciesDef.Hang(minDrop, maxDrop, clearance[0], clearance[1], perch[0], perch[1],
+                startle[0], startle[1], rappel, startleSpeed, reel);
+    }
+
+    private static SpeciesDef.Flyer parseFlyer(JsonObject json) {
+        JsonObject weights = GsonHelper.getAsJsonObject(json, "weights");
+        float dry = GsonHelper.getAsFloat(weights, "dry");
+        float wet = GsonHelper.getAsFloat(weights, "wet");
+        if (dry < 0f || dry > 1f || wet < 0f || wet > 1f) {
+            throw new JsonParseException("weights van de 0 a 1");
+        }
+        JsonObject warmth = GsonHelper.getAsJsonObject(json, "warmth");
+        float coldBelow = GsonHelper.getAsFloat(warmth, "cold_below");
+        float warmFrom = GsonHelper.getAsFloat(warmth, "warm_from");
+        float coldFloor = GsonHelper.getAsFloat(warmth, "cold_floor");
+        if (warmFrom <= coldBelow || coldFloor < 0f || coldFloor > 1f) {
+            throw new JsonParseException("warmth: warm_from tiene que superar a cold_below y cold_floor va de 0 a 1");
+        }
+        JsonObject water = GsonHelper.getAsJsonObject(json, "near_water");
+        int waterRadius = GsonHelper.getAsInt(water, "radius");
+        int waterHeight = GsonHelper.getAsInt(water, "height");
+        float waterBoost = GsonHelper.getAsFloat(water, "boost");
+        if (waterRadius < 0 || waterRadius > MAX_WATER_RADIUS || waterHeight < 0 || waterHeight > MAX_WATER_HEIGHT
+                || waterBoost < 1f) {
+            throw new JsonParseException("near_water: radius de 0 a " + MAX_WATER_RADIUS + ", height de 0 a "
+                    + MAX_WATER_HEIGHT + " y boost desde 1");
+        }
+        JsonObject group = GsonHelper.getAsJsonObject(json, "group");
+        float groupChance = GsonHelper.getAsFloat(group, "chance");
+        int groupMax = GsonHelper.getAsInt(group, "max");
+        float groupRadius = GsonHelper.getAsFloat(group, "radius");
+        if (groupChance < 0f || groupChance > 1f || groupMax < 1 || groupRadius <= 0f) {
+            throw new JsonParseException("group: chance de 0 a 1, max desde 1 y radius mayor que 0");
+        }
+        JsonObject nerves = GsonHelper.getAsJsonObject(json, "nerves");
+        float[] flee = floatPair(nerves, "flee_distance");
+        float[] approach = floatPair(nerves, "flee_approach_speed");
+        float[] takeoff = floatPair(nerves, "takeoff_per_second");
+        return new SpeciesDef.Flyer(
+                Matchers.biomes(strings(json, "wet_biomes")),
+                dry, wet, coldBelow, warmFrom, coldFloor,
+                waterRadius, waterHeight, waterBoost,
+                groupChance, groupMax, groupRadius,
+                new SpeciesDef.Nerves(flee[0], flee[1], approach[0], approach[1], takeoff[0], takeoff[1]),
+                parseFlight(GsonHelper.getAsJsonObject(json, "flight")));
+    }
+
+    private static SpeciesDef.Hopper parseHopper(JsonObject json) {
+        JsonObject jumpJson = GsonHelper.getAsJsonObject(json, "jump");
+        float[] reach = floatPair(jumpJson, "reach");
+        float[] height = floatPair(jumpJson, "height");
+        int[] crouch = intPair(jumpJson, "crouch_ticks");
+        float gravity = GsonHelper.getAsFloat(jumpJson, "gravity");
+        if (gravity <= 0f) {
+            throw new JsonParseException("jump.gravity tiene que ser mayor que 0");
+        }
+        JsonObject stepJson = GsonHelper.getAsJsonObject(jumpJson, "step");
+        float stepRise = GsonHelper.getAsFloat(stepJson, "max_rise");
+        float[] stepLift = floatPair(stepJson, "lift");
+        float[] stepReach = floatPair(stepJson, "reach");
+        if (stepRise <= 0.2f) {
+            throw new JsonParseException("jump.step.max_rise tiene que ser mayor que 0.2 (lo que ya sube caminando)");
+        }
+        int[] freeze = intPair(json, "freeze_ticks");
+
+        JsonObject chainJson = GsonHelper.getAsJsonObject(json, "flee_chain");
+        int[] jumps = intPair(chainJson, "jumps");
+        float zigzag = GsonHelper.getAsFloat(chainJson, "zigzag_degrees");
+        if (zigzag <= 0f || zigzag > 90f) {
+            throw new JsonParseException("zigzag_degrees va de mas de 0 a 90");
+        }
+
+        JsonObject songJson = GsonHelper.getAsJsonObject(json, "song");
+        float songChance = GsonHelper.getAsFloat(songJson, "chance");
+        float silenceRadius = GsonHelper.getAsFloat(songJson, "silence_radius");
+        int[] pause = intPair(songJson, "pause_ticks");
+        int[] sing = intPair(songJson, "sing_ticks");
+        float rainSilence = GsonHelper.getAsFloat(songJson, "rain_silence");
+        if (songChance < 0f || songChance > 1f || silenceRadius < 0f || rainSilence < 0f || rainSilence > 1f) {
+            throw new JsonParseException("song: chance y rain_silence de 0 a 1, silence_radius desde 0");
+        }
+
+        JsonObject nervesJson = GsonHelper.getAsJsonObject(json, "nerves");
+        float[] flee = floatPair(nervesJson, "flee_distance");
+        float[] hops = floatPair(nervesJson, "hops_per_second");
+
+        JsonObject playerJson = GsonHelper.getAsJsonObject(json, "player");
+        float sneakFactor = GsonHelper.getAsFloat(playerJson, "sneak_factor");
+        float stillIgnore = GsonHelper.getAsFloat(playerJson, "still_ignore_distance");
+        if (sneakFactor <= 0f || sneakFactor > 1f || stillIgnore <= 0f) {
+            throw new JsonParseException("player: sneak_factor de 0 (sin incluir) a 1 y still_ignore_distance mayor que 0");
+        }
+
+        JsonObject groupJson = GsonHelper.getAsJsonObject(json, "group");
+        float groupChance = GsonHelper.getAsFloat(groupJson, "chance");
+        int groupMax = GsonHelper.getAsInt(groupJson, "max");
+        float groupRadius = GsonHelper.getAsFloat(groupJson, "radius");
+        if (groupChance < 0f || groupChance > 1f || groupMax < 1 || groupRadius <= 0f) {
+            throw new JsonParseException("group: chance de 0 a 1, max desde 1 y radius mayor que 0");
+        }
+
+        String sounds = GsonHelper.getAsString(json, "sounds");
+        if (!SpeciesDef.HOPPER_SOUND_SETS.contains(sounds)) {
+            throw new JsonParseException("sounds tiene que ser uno de " + SpeciesDef.HOPPER_SOUND_SETS);
+        }
+        return new SpeciesDef.Hopper(
+                new SpeciesDef.Jump(reach[0], reach[1], height[0], height[1], crouch[0], crouch[1], gravity,
+                        stepRise, stepLift[0], stepLift[1], stepReach[0], stepReach[1]),
+                freeze[0], freeze[1],
+                new SpeciesDef.FleeChain(jumps[0], jumps[1], (float) Math.toRadians(zigzag)),
+                new SpeciesDef.Song(songChance, silenceRadius, pause[0], pause[1], sing[0], sing[1], rainSilence),
+                new SpeciesDef.HopperNerves(flee[0], flee[1], hops[0], hops[1]),
+                sneakFactor, stillIgnore,
+                new SpeciesDef.Group(groupChance, groupMax, groupRadius),
+                parseBiomeWeights(GsonHelper.getAsJsonObject(json, "biome_weights")),
+                json.has("glide") ? parseGlide(GsonHelper.getAsJsonObject(json, "glide")) : null,
+                sounds);
+    }
+
+    private static SpeciesDef.Glide parseGlide(JsonObject json) {
+        float chance = GsonHelper.getAsFloat(json, "chance");
+        float minReach = GsonHelper.getAsFloat(json, "min_reach");
+        float gravityFactor = GsonHelper.getAsFloat(json, "gravity_factor");
+        float sinkSpeed = GsonHelper.getAsFloat(json, "sink_speed");
+        if (chance < 0f || chance > 1f || minReach <= 0f || gravityFactor <= 0f || gravityFactor > 1f || sinkSpeed <= 0f) {
+            throw new JsonParseException("glide: chance de 0 a 1, min_reach y sink_speed mayores que 0, gravity_factor de 0 (sin incluir) a 1");
+        }
+        return new SpeciesDef.Glide(chance, minReach, gravityFactor, sinkSpeed);
+    }
+
+    private static SpeciesDef.BiomeWeights parseBiomeWeights(JsonObject json) {
+        float fallback = GsonHelper.getAsFloat(json, "default");
+        if (fallback < 0f || fallback > 1f) {
+            throw new JsonParseException("biome_weights.default va de 0 a 1");
+        }
+        List<SpeciesDef.BiomeWeight> entries = new ArrayList<>();
+        for (JsonElement element : GsonHelper.getAsJsonArray(json, "entries")) {
+            JsonObject entry = GsonHelper.convertToJsonObject(element, "biome_weights entry");
+            List<String> biomes = strings(entry, "biomes");
+            float weight = GsonHelper.getAsFloat(entry, "weight");
+            if (biomes.isEmpty() || weight < 0f || weight > 1f) {
+                throw new JsonParseException("biome_weights: cada entrada lleva biomes (no vacio) y weight de 0 a 1");
+            }
+            entries.add(new SpeciesDef.BiomeWeight(Matchers.biomes(biomes), weight));
+        }
+        return new SpeciesDef.BiomeWeights(List.copyOf(entries), fallback);
+    }
+
+    private static SpeciesDef.Flight parseFlight(JsonObject json) {
+        float[] altitude = floatPair(json, "altitude");
+        int[] turn = intPair(json, "turn_ticks");
+        int[] flight = intPair(json, "flight_ticks");
+        float orbitChance = GsonHelper.getAsFloat(json, "orbit_chance");
+        float[] orbitRadius = floatPair(json, "orbit_radius");
+        int[] orbit = intPair(json, "orbit_ticks");
+        if (orbitChance < 0f || orbitChance > 1f) {
+            throw new JsonParseException("orbit_chance va de 0 a 1");
+        }
+        return new SpeciesDef.Flight(altitude[0], altitude[1], turn[0], turn[1], flight[0], flight[1], orbitChance,
+                orbitRadius[0], orbitRadius[1], orbit[0], orbit[1]);
+    }
+
+    private static VarietyDef parseVariety(JsonObject json) {
+        String hex = GsonHelper.getAsString(json, "tint");
+        if (!hex.matches("#[0-9a-fA-F]{6}")) {
+            throw new JsonParseException("tint invalido: " + hex);
+        }
+        int rgb = Integer.parseInt(hex.substring(1), 16);
+        JsonArray size = GsonHelper.getAsJsonArray(json, "size");
+        if (size.size() != 2) {
+            throw new JsonParseException("size espera [minimo, maximo]");
+        }
+        float sizeMin = size.get(0).getAsFloat();
+        float sizeMax = size.get(1).getAsFloat();
+        if (sizeMin <= 0f || sizeMax < sizeMin) {
+            throw new JsonParseException("rango de size invalido");
+        }
+        float weight = GsonHelper.getAsFloat(json, "weight");
+        if (weight <= 0f) {
+            throw new JsonParseException("weight tiene que ser mayor que 0");
+        }
+        return new VarietyDef(
+                GsonHelper.getAsString(json, "id"),
+                ((rgb >> 16) & 0xFF) / 255f,
+                ((rgb >> 8) & 0xFF) / 255f,
+                (rgb & 0xFF) / 255f,
+                sizeMin,
+                sizeMax,
+                weight,
+                Matchers.biomes(strings(json, "biomes")),
+                Matchers.blocks(strings(json, "grounds")),
+                parseLook(json));
+    }
+
+    /** Opcionales de la mosca: tint_head, tint_thorax, tint_abdomen, tint_legs, sheen, sheen_strength y abdomen_pattern. */
+    private static VarietyDef.Look parseLook(JsonObject json) {
+        float[] head = optionalRgb(json, "tint_head");
+        float[] thorax = optionalRgb(json, "tint_thorax");
+        float[] abdomen = optionalRgb(json, "tint_abdomen");
+        float[] legs = optionalRgb(json, "tint_legs");
+        float[] sheen = optionalRgb(json, "sheen");
+        float sheenStrength = sheen == null ? 0f : GsonHelper.getAsFloat(json, "sheen_strength", 0.6f);
+        if (sheenStrength < 0f || sheenStrength > 1f) {
+            throw new JsonParseException("sheen_strength espera un valor entre 0 y 1");
+        }
+        String pattern = GsonHelper.getAsString(json, "abdomen_pattern", "bands");
+        if (!pattern.equals("bands") && !pattern.equals("checker")) {
+            throw new JsonParseException("abdomen_pattern espera bands o checker: " + pattern);
+        }
+        boolean checker = pattern.equals("checker");
+        if (head == null && thorax == null && abdomen == null && legs == null && sheen == null && !checker) {
+            return null;
+        }
+        return new VarietyDef.Look(head, thorax, abdomen, legs, sheen, sheenStrength, checker);
+    }
+
+    private static float[] optionalRgb(JsonObject json, String key) {
+        if (!json.has(key)) {
+            return null;
+        }
+        String hex = GsonHelper.getAsString(json, key);
+        if (!hex.matches("#[0-9a-fA-F]{6}")) {
+            throw new JsonParseException(key + " invalido: " + hex);
+        }
+        int rgb = Integer.parseInt(hex.substring(1), 16);
+        return new float[] {((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f};
+    }
+
+    private static List<String> strings(JsonObject json, String key) {
+        if (!json.has(key)) {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>();
+        for (JsonElement element : GsonHelper.getAsJsonArray(json, key)) {
+            out.add(GsonHelper.convertToString(element, key));
+        }
+        return out;
+    }
+
+    private static float[] floatPair(JsonObject json, String key) {
+        JsonArray array = GsonHelper.getAsJsonArray(json, key);
+        if (array.size() != 2) {
+            throw new JsonParseException(key + " espera [minimo, maximo]");
+        }
+        float min = array.get(0).getAsFloat();
+        float max = array.get(1).getAsFloat();
+        if (min <= 0f || max < min) {
+            throw new JsonParseException(key + " invalido");
+        }
+        return new float[] {min, max};
+    }
+
+    private static int[] intPair(JsonObject json, String key) {
+        JsonArray array = GsonHelper.getAsJsonArray(json, key);
+        if (array.size() != 2) {
+            throw new JsonParseException(key + " espera [minimo, maximo]");
+        }
+        int min = array.get(0).getAsInt();
+        int max = array.get(1).getAsInt();
+        if (min < 1 || max < min) {
+            throw new JsonParseException(key + " invalido");
+        }
+        return new int[] {min, max};
+    }
+}

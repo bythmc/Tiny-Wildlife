@@ -1,0 +1,21 @@
+{
+  "species.tinywildlife.wolf_spider": "Wolf spider",
+  "species.tinywildlife.cave_weaver": "Cave weaver",
+  "species.tinywildlife.sand_spider": "Sand spider",
+  "species.tinywildlife.fly": "Fly",
+  "species.tinywildlife.cricket": "Cricket",
+  "species.tinywildlife.cave_cricket": "Cave cricket",
+  "species.tinywildlife.grasshopper": "Grasshopper",
+  "command.tinywildlife.summoned": "Se colocaron %1$s de %2$s.",
+  "command.tinywildlife.cleared": "Se quitaron %1$s entidades.",
+  "command.tinywildlife.unknown_species": "Especie desconocida: %1$s",
+  "command.tinywildlife.no_ground": "No encontré suelo válido cerca.",
+  "command.tinywildlife.no_ceiling": "No encontré un techo válido cerca (hace falta un hueco libre de unos 5 bloques).",
+  "species.tinywildlife.corner_cobweb": "corner_cobweb",
+  "command.tinywildlife.web_placed": "Se colocó una corner_cobweb.",
+  "command.tinywildlife.no_corner": "No hay una esquina de tres caras de bloque a la vista.",
+  "command.tinywildlife.web_limit": "corner_cobweb tiene un límite de %1$s por comando.",
+  "command.tinywildlife.web_cap": "Tope de telarañas alcanzado (%1$s).",
+  "command.tinywildlife.webs_off": "Las telarañas están apagadas en la config.",
+  "command.tinywildlife.webs_cleared": "Se quitaron %1$s telarañas."
+}

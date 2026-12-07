@@ -1,0 +1,14 @@
+build/
+.gradle/
+.tools/
+run/
+out/
+*.jar
+*.class
+*.bak
+*.tmp
+build.log
+errores.txt
+.DS_Store
+Thumbs.db
+/entregas/

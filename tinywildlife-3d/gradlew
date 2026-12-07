@@ -1,0 +1,25 @@
+#!/bin/sh
+# Lanzador de Gradle 8.1.1. Si falta gradle/wrapper/gradle-wrapper.jar lo descarga la primera vez.
+APP_HOME=$(cd "$(dirname "$0")" && pwd -P)
+WRAPPER_JAR="$APP_HOME/gradle/wrapper/gradle-wrapper.jar"
+WRAPPER_URL="https://raw.githubusercontent.com/gradle/gradle/v8.1.1/gradle/wrapper/gradle-wrapper.jar"
+
+if [ ! -f "$WRAPPER_JAR" ]; then
+    echo "Falta gradle-wrapper.jar, descargandolo..."
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL -o "$WRAPPER_JAR" "$WRAPPER_URL" || exit 1
+    elif command -v wget >/dev/null 2>&1; then
+        wget -q -O "$WRAPPER_JAR" "$WRAPPER_URL" || exit 1
+    else
+        echo "Hace falta curl o wget para descargar gradle-wrapper.jar" >&2
+        exit 1
+    fi
+fi
+
+if [ -n "$JAVA_HOME" ]; then
+    JAVACMD="$JAVA_HOME/bin/java"
+else
+    JAVACMD=java
+fi
+
+exec "$JAVACMD" -Xmx64m -Xms64m -classpath "$WRAPPER_JAR" org.gradle.wrapper.GradleWrapperMain "$@"

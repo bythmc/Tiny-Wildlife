@@ -1,0 +1,223 @@
+{
+  "behavior": "hopper",
+  "anatomy": "cave_cricket",
+  "body_length": 0.2,
+  "prey": true,
+  "biomes": [],
+  "grounds": [
+    "#minecraft:base_stone_overworld",
+    "#minecraft:dirt",
+    "minecraft:gravel",
+    "minecraft:clay",
+    "minecraft:mud",
+    "minecraft:moss_block",
+    "minecraft:tuff",
+    "minecraft:dripstone_block",
+    "minecraft:calcite"
+  ],
+  "spawn": {
+    "weight": 1.0,
+    "local_radius": 16,
+    "local_cap": 5,
+    "min_spacing": 2.5,
+    "min_distance": 6,
+    "max_distance": 28,
+    "interval_ticks": 140
+  },
+  "activity": {
+    "dawn": 1.0,
+    "day": 1.0,
+    "dusk": 1.0,
+    "night": 1.0,
+    "rain": 1.0
+  },
+  "altitude": {
+    "min_y": -60,
+    "max_y": 60,
+    "fade": 14
+  },
+  "cave": {
+    "min_depth": 8,
+    "max_block_light": 7,
+    "ceiling_scan": 24,
+    "hang_weight": 0.0,
+    "perch_weight": 0.5,
+    "ground_weight": 1.0
+  },
+  "pace": {
+    "stalk_ticks": [
+      40,
+      200
+    ],
+    "burst_ticks": [
+      30,
+      100
+    ],
+    "pause_ticks": [
+      6,
+      30
+    ],
+    "prowl_speed": 0.024,
+    "dash_speed": 0.06,
+    "flee_speed": 0.2,
+    "alert_radius": 5.0,
+    "panic_radius": 2.0
+  },
+  "climb": {
+    "chance": 0.45,
+    "flee_chance": 0.15,
+    "max_height": 8.0,
+    "ceiling": true,
+    "speed_factor": 0.9,
+    "surfaces": [
+      "#minecraft:base_stone_overworld",
+      "#minecraft:dirt",
+      "minecraft:tuff",
+      "minecraft:calcite",
+      "minecraft:dripstone_block",
+      "minecraft:gravel",
+      "#minecraft:logs",
+      "#minecraft:planks",
+      "#minecraft:stone_bricks",
+      "#forge:cobblestone",
+      "#forge:stone"
+    ],
+    "exclude": [
+      "minecraft:ice",
+      "minecraft:packed_ice",
+      "minecraft:blue_ice",
+      "minecraft:frosted_ice",
+      "#forge:glass"
+    ]
+  },
+  "hopper": {
+    "jump": {
+      "reach": [
+        1.6,
+        3.4
+      ],
+      "height": [
+        0.4,
+        1.0
+      ],
+      "crouch_ticks": [
+        3,
+        5
+      ],
+      "gravity": 0.08,
+      "step": {
+        "max_rise": 1.3,
+        "lift": [
+          0.3,
+          0.5
+        ],
+        "reach": [
+          1.2,
+          1.6
+        ]
+      }
+    },
+    "freeze_ticks": [
+      1,
+      1
+    ],
+    "flee_chain": {
+      "jumps": [
+        2,
+        5
+      ],
+      "zigzag_degrees": 70
+    },
+    "song": {
+      "chance": 0.0,
+      "silence_radius": 4.0,
+      "pause_ticks": [
+        60,
+        160
+      ],
+      "sing_ticks": [
+        40,
+        120
+      ],
+      "rain_silence": 0.3
+    },
+    "nerves": {
+      "flee_distance": [
+        2.5,
+        5.0
+      ],
+      "hops_per_second": [
+        0.05,
+        0.3
+      ]
+    },
+    "player": {
+      "sneak_factor": 0.5,
+      "still_ignore_distance": 2.0
+    },
+    "group": {
+      "chance": 0.35,
+      "max": 3,
+      "radius": 6.0
+    },
+    "biome_weights": {
+      "default": 1.0,
+      "entries": []
+    },
+    "sounds": "cave_cricket"
+  },
+  "varieties": [
+    {
+      "id": "amber",
+      "tint": "#E2AC70",
+      "tint_head": "#FBCD98",
+      "tint_thorax": "#D3965C",
+      "tint_abdomen": "#E2AC70",
+      "tint_legs": "#FFD48E",
+      "size": [
+        0.85,
+        1.2
+      ],
+      "weight": 1.0
+    },
+    {
+      "id": "brown",
+      "tint": "#98704B",
+      "tint_head": "#AC845C",
+      "tint_thorax": "#8A5F3C",
+      "tint_abdomen": "#98704B",
+      "tint_legs": "#C89B66",
+      "size": [
+        0.85,
+        1.2
+      ],
+      "weight": 0.8
+    },
+    {
+      "id": "pale",
+      "tint": "#F7E6BC",
+      "tint_head": "#FFF2CC",
+      "tint_thorax": "#EBD6A8",
+      "tint_abdomen": "#F7E6BC",
+      "tint_legs": "#FFF0C8",
+      "size": [
+        0.85,
+        1.2
+      ],
+      "weight": 0.5
+    },
+    {
+      "id": "dark_mottled",
+      "tint": "#6E533C",
+      "tint_head": "#82664C",
+      "tint_thorax": "#644B36",
+      "tint_abdomen": "#6E533C",
+      "tint_legs": "#94704F",
+      "size": [
+        0.85,
+        1.2
+      ],
+      "weight": 0.4
+    }
+  ]
+}

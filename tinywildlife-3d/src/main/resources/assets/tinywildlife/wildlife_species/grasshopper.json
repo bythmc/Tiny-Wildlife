@@ -1,0 +1,250 @@
+{
+  "behavior": "hopper",
+  "anatomy": "grasshopper",
+  "body_length": 0.26,
+  "prey": true,
+  "biomes": [],
+  "grounds": [
+    "minecraft:grass_block",
+    "minecraft:dirt",
+    "minecraft:coarse_dirt",
+    "minecraft:rooted_dirt",
+    "minecraft:podzol",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:terracotta"
+  ],
+  "spawn": {
+    "weight": 1.0,
+    "local_radius": 16,
+    "local_cap": 5,
+    "min_spacing": 2.0,
+    "min_distance": 8,
+    "max_distance": 32,
+    "interval_ticks": 140
+  },
+  "activity": {
+    "dawn": 0.5,
+    "day": 1.0,
+    "dusk": 0.4,
+    "night": 0.05,
+    "rain": 0.1
+  },
+  "pace": {
+    "stalk_ticks": [
+      60,
+      240
+    ],
+    "burst_ticks": [
+      20,
+      80
+    ],
+    "pause_ticks": [
+      8,
+      40
+    ],
+    "prowl_speed": 0.025,
+    "dash_speed": 0.045,
+    "flee_speed": 0.2,
+    "alert_radius": 4.0,
+    "panic_radius": 1.5
+  },
+  "climb": {
+    "chance": 0.15,
+    "flee_chance": 0.05,
+    "max_height": 2.0,
+    "ceiling": false,
+    "speed_factor": 0.9,
+    "surfaces": [
+      "#minecraft:base_stone_overworld",
+      "#minecraft:dirt",
+      "#minecraft:logs",
+      "#minecraft:planks",
+      "#minecraft:sand",
+      "#minecraft:stone_bricks",
+      "#forge:cobblestone",
+      "#forge:stone"
+    ],
+    "exclude": [
+      "minecraft:ice",
+      "minecraft:packed_ice",
+      "minecraft:blue_ice",
+      "minecraft:frosted_ice",
+      "#forge:glass"
+    ]
+  },
+  "hopper": {
+    "jump": {
+      "reach": [
+        1.2,
+        3.2
+      ],
+      "height": [
+        0.35,
+        0.9
+      ],
+      "crouch_ticks": [
+        5,
+        8
+      ],
+      "gravity": 0.08,
+      "step": {
+        "max_rise": 1.1,
+        "lift": [
+          0.25,
+          0.45
+        ],
+        "reach": [
+          1.0,
+          1.3
+        ]
+      }
+    },
+    "freeze_ticks": [
+      14,
+      45
+    ],
+    "flee_chain": {
+      "jumps": [
+        1,
+        2
+      ],
+      "zigzag_degrees": 25
+    },
+    "song": {
+      "chance": 0.0,
+      "silence_radius": 4.0,
+      "pause_ticks": [
+        60,
+        160
+      ],
+      "sing_ticks": [
+        40,
+        120
+      ],
+      "rain_silence": 0.3
+    },
+    "nerves": {
+      "flee_distance": [
+        0.8,
+        2.4
+      ],
+      "hops_per_second": [
+        0.01,
+        0.08
+      ]
+    },
+    "player": {
+      "sneak_factor": 0.5,
+      "still_ignore_distance": 1.0
+    },
+    "group": {
+      "chance": 0.25,
+      "max": 3,
+      "radius": 6.0
+    },
+    "biome_weights": {
+      "default": 0.2,
+      "entries": [
+        {
+          "biomes": [
+            "minecraft:snowy_plains",
+            "minecraft:ice_spikes",
+            "minecraft:snowy_taiga",
+            "minecraft:snowy_slopes",
+            "minecraft:frozen_peaks",
+            "minecraft:jagged_peaks",
+            "minecraft:frozen_river",
+            "minecraft:snowy_beach"
+          ],
+          "weight": 0.02
+        },
+        {
+          "biomes": [
+            "minecraft:plains",
+            "minecraft:sunflower_plains",
+            "minecraft:meadow",
+            "#forge:is_plains",
+            "#minecraft:is_savanna",
+            "#minecraft:is_badlands"
+          ],
+          "weight": 1.0
+        },
+        {
+          "biomes": [
+            "minecraft:desert"
+          ],
+          "weight": 0.4
+        },
+        {
+          "biomes": [
+            "#minecraft:is_forest",
+            "#minecraft:is_jungle"
+          ],
+          "weight": 0.35
+        },
+        {
+          "biomes": [
+            "minecraft:swamp",
+            "minecraft:mangrove_swamp"
+          ],
+          "weight": 0.15
+        }
+      ]
+    },
+    "glide": {
+      "chance": 0.7,
+      "min_reach": 1.8,
+      "gravity_factor": 0.3,
+      "sink_speed": 0.1
+    },
+    "sounds": "grasshopper"
+  },
+  "varieties": [
+    {
+      "id": "green",
+      "tint": "#78AF48",
+      "size": [
+        0.85,
+        1.25
+      ],
+      "weight": 1.0
+    },
+    {
+      "id": "straw",
+      "tint": "#EEC883",
+      "size": [
+        0.85,
+        1.25
+      ],
+      "weight": 0.7
+    },
+    {
+      "id": "brown",
+      "tint": "#966E46",
+      "size": [
+        0.85,
+        1.25
+      ],
+      "weight": 0.7
+    },
+    {
+      "id": "sand_gray",
+      "tint": "#BCAC90",
+      "size": [
+        0.85,
+        1.25
+      ],
+      "weight": 0.4
+    },
+    {
+      "id": "mottled",
+      "tint": "#A08C58",
+      "size": [
+        0.85,
+        1.25
+      ],
+      "weight": 0.5
+    }
+  ]
+}

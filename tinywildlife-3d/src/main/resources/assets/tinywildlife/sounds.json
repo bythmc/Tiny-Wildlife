@@ -1,0 +1,78 @@
+{
+  "fly.buzz": {
+    "sounds": [
+      "tinywildlife:fly/buzz_loop"
+    ]
+  },
+  "fly.takeoff": {
+    "sounds": [
+      "tinywildlife:fly/takeoff"
+    ]
+  },
+  "fly.land": {
+    "sounds": [
+      "tinywildlife:fly/land"
+    ]
+  },
+  "fly.twitch": {
+    "sounds": [
+      "tinywildlife:fly/twitch"
+    ]
+  },
+  "fly.hit": {
+    "sounds": [
+      "tinywildlife:fly/hit1",
+      "tinywildlife:fly/hit2"
+    ]
+  },
+  "cricket.song": {
+    "sounds": [
+      "tinywildlife:cricket/song_loop"
+    ]
+  },
+  "cricket.jump": {
+    "sounds": [
+      "tinywildlife:cricket/jump1",
+      "tinywildlife:cricket/jump2",
+      "tinywildlife:cricket/jump3"
+    ]
+  },
+  "cricket.land": {
+    "sounds": [
+      "tinywildlife:cricket/land1",
+      "tinywildlife:cricket/land2"
+    ]
+  },
+  "grasshopper.jump": {
+    "sounds": [
+      "tinywildlife:grasshopper/jump1",
+      "tinywildlife:grasshopper/jump2",
+      "tinywildlife:grasshopper/jump3"
+    ]
+  },
+  "grasshopper.land": {
+    "sounds": [
+      "tinywildlife:grasshopper/land1",
+      "tinywildlife:grasshopper/land2"
+    ]
+  },
+  "grasshopper.wings": {
+    "sounds": [
+      "tinywildlife:grasshopper/wings1",
+      "tinywildlife:grasshopper/wings2"
+    ]
+  },
+  "cave_cricket.jump": {
+    "sounds": [
+      "tinywildlife:cave_cricket/jump1",
+      "tinywildlife:cave_cricket/jump2",
+      "tinywildlife:cave_cricket/jump3"
+    ]
+  },
+  "cave_cricket.land": {
+    "sounds": [
+      "tinywildlife:cave_cricket/land1",
+      "tinywildlife:cave_cricket/land2"
+    ]
+  }
+}

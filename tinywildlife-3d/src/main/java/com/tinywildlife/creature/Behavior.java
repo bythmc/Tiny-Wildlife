@@ -1,0 +1,31 @@
+package com.tinywildlife.creature;
+
+/** Que cerebro mueve a la especie. Se elige por nombre en el JSON. */
+public enum Behavior {
+    /** Acecha quieta, sale en rafagas y se congela o huye (arana lobo). */
+    STALKER("stalker"),
+    /** Cuelga de un hilo del techo, baja y sube por el, y se recoge si algo se acerca (arana cueverina). */
+    DANGLER("dangler"),
+    /** Casi siempre enterrada en la arena; sale, embiste, come, merodea y se vuelve a enterrar (arana arenera). */
+    AMBUSHER("ambusher"),
+    /** Insecto volador: pasa el tiempo posado y despega cuando algo cambia (mosca). */
+    FLYER("flyer"),
+    /** Insecto saltador de suelo y paredes rugosas: posado, camina, salta y, de noche, canta (grillo). */
+    HOPPER("hopper");
+
+    private final String id;
+
+    Behavior(String id) {
+        this.id = id;
+    }
+
+    /** El cerebro por nombre, o null si no existe. */
+    public static Behavior byName(String name) {
+        for (Behavior behavior : values()) {
+            if (behavior.id.equals(name)) {
+                return behavior;
+            }
+        }
+        return null;
+    }
+}

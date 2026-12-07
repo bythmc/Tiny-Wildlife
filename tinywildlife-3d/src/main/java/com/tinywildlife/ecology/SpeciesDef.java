@@ -1,0 +1,302 @@
+package com.tinywildlife.ecology;
+
+import com.tinywildlife.creature.Anatomy;
+import com.tinywildlife.creature.Behavior;
+import java.util.List;
+import java.util.function.Predicate;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * Una especie, ya validada. cave y hang van juntos en las que cuelgan de un hilo en cuevas (behavior dangler); una
+ * saltadora de cueva (behavior hopper) lleva cave sin hang. ambush en las emboscadoras (behavior ambusher), flyer en las voladoras (behavior flyer) y hopper en las
+ * saltadoras (behavior hopper); en el resto son null.
+ */
+public record SpeciesDef(
+        ResourceLocation id,
+        Behavior behavior,
+        Anatomy anatomy,
+        float bodyLength,
+        Predicate<Holder<Biome>> biomes,
+        Predicate<BlockState> grounds,
+        Spawn spawn,
+        Activity activity,
+        Pace pace,
+        Climb climb,
+        Altitude altitude,
+        Cave cave,
+        Hang hang,
+        Ambush ambush,
+        Flyer flyer,
+        Hopper hopper,
+        boolean prey,
+        List<VarietyDef> varieties) {
+
+    public record Spawn(
+            float weight,
+            int localRadius,
+            int localCap,
+            float minSpacing,
+            int minDistance,
+            int maxDistance,
+            int intervalTicks) {
+    }
+
+    /**
+     * Emboscadora. buriedChance: probabilidad de nacer enterrada (si no, nace activa). detectRadius: a que distancia
+     * nota al jugador estando enterrada (agachado no lo nota). minColumn: bloques de suelo
+     * permitido seguidos hacia abajo (contando el de la punta) para aparecer. waterRadius y waterHeight: no aparece con
+     * agua a esa distancia en horizontal (cuadrado) ni a esa en vertical. patienceMin y patienceMax: rango de la
+     * paciencia de cada individuo (multiplica el tiempo enterrada).
+     */
+    public record Ambush(
+            float buriedChance,
+            float detectRadius,
+            int minColumn,
+            int waterRadius,
+            int waterHeight,
+            float patienceMin,
+            float patienceMax) {
+    }
+
+    /** Actividad (0 a 1) en cuatro momentos del dia; entre medio se suaviza. */
+    public record Activity(float dawn, float day, float dusk, float night, float rain) {
+        private static final float TICKS_PER_SEGMENT = 6000f;
+
+        public float at(long dayTime, float rainLevel) {
+            // tick 0 es el amanecer; cada 6000 ticks se pasa al siguiente momento
+            float t = (dayTime % 24000L) / TICKS_PER_SEGMENT;
+            int segment = (int) t;
+            float f = t - segment;
+            float smooth = f * f * (3f - 2f * f);
+            float from = key(segment);
+            float to = key((segment + 1) % 4);
+            float base = from + (to - from) * smooth;
+            return base * (1f - rainLevel * (1f - rain));
+        }
+
+        private float key(int index) {
+            return switch (index) {
+                case 0 -> dawn;
+                case 1 -> day;
+                case 2 -> dusk;
+                default -> night;
+            };
+        }
+    }
+
+    /**
+     * Trepado. chance: moneda al toparse con una pared mientras merodea; fleeChance: lo mismo al huir.
+     * maxHeight: bloques sobre el suelo de origen. surfaces/excluded: que bloques se pueden trepar.
+     */
+    public record Climb(
+            float chance,
+            float fleeChance,
+            float maxHeight,
+            boolean ceiling,
+            float speedFactor,
+            Predicate<BlockState> surfaces,
+            Predicate<BlockState> excluded) {
+    }
+
+    /**
+     * Franja de altura (Y) donde vive. Fuera de min_y..max_y no aparece; a "fade" bloques de cada borde la
+     * probabilidad sube de a poco hasta el maximo, asi no hay un corte duro.
+     */
+    public record Altitude(int minY, int maxY, int fade) {
+        public static final Altitude ANY = new Altitude(Integer.MIN_VALUE, Integer.MAX_VALUE, 0);
+
+        public float weight(double y) {
+            if (y < minY || y > maxY) {
+                return 0f;
+            }
+            if (fade <= 0) {
+                return 1f;
+            }
+            float t = Math.min(1f, (float) (Math.min(y - minY, maxY - y) / fade));
+            return t * t * (3f - 2f * t);
+        }
+    }
+
+    /**
+     * Donde cuenta como cueva. minDepth: bloques del techo bajo la superficie. maxBlockLight: luz de bloque
+     * maxima en el lugar (una antorcha las ahuyenta). ceilingScan: cuantos bloques hacia arriba se busca techo.
+     * Los tres pesos reparten como aparece: ya colgando de un hilo, pegada al techo, o caminando por el piso.
+     */
+    public record Cave(int minDepth, int maxBlockLight, int ceilingScan,
+                       float hangWeight, float perchWeight, float groundWeight) {
+    }
+
+    /**
+     * El hilo. Cuelga entre minDrop y maxDrop bloques bajo el techo, y nunca queda a menos de clearance bloques del
+     * piso (cada individuo sortea el suyo entre clearanceMin y clearanceMax). perch: ticks quieta en el techo.
+     * startle: cuanto se deja caer de golpe ante un susto. Velocidades del largo, en bloques por tick: rappel
+     * tranquilo, caida del susto y subida.
+     */
+    public record Hang(
+            float minDrop,
+            float maxDrop,
+            float clearanceMin,
+            float clearanceMax,
+            int perchMin,
+            int perchMax,
+            float startleMin,
+            float startleMax,
+            float rappelSpeed,
+            float startleSpeed,
+            float reelSpeed) {
+    }
+
+    public record Pace(
+            int stalkMin,
+            int stalkMax,
+            int burstMin,
+            int burstMax,
+            int pauseMin,
+            int pauseMax,
+            float prowlSpeed,
+            float dashSpeed,
+            float fleeSpeed,
+            float alertRadius,
+            float panicRadius) {
+    }
+
+    /**
+     * Voladora. wetBiomes: los biomas humedos; dryWeight y wetWeight (0 a 1): probabilidad de que un intento de aparicion
+     * prospere en un bioma seco y en uno humedo. coldBelow, warmFrom y coldFloor: la temperatura del bioma baja el peso (por
+     * debajo de coldBelow queda en coldFloor, desde warmFrom no cambia, entre medio sube parejo). waterRadius, waterHeight y
+     * waterBoost: con agua cerca (cuadrado de lado 2 * radius + 1, height bloques arriba y abajo) el peso se multiplica, con tope en 1.
+     * groupChance, groupMax y groupRadius: probabilidad de salir en grupo, tamano maximo del grupo y distancia maxima al primero.
+     */
+    public record Flyer(
+            Predicate<Holder<Biome>> wetBiomes,
+            float dryWeight,
+            float wetWeight,
+            float coldBelow,
+            float warmFrom,
+            float coldFloor,
+            int waterRadius,
+            int waterHeight,
+            float waterBoost,
+            float groupChance,
+            int groupMax,
+            float groupRadius,
+            Nerves nerves,
+            Flight flight) {
+    }
+
+    /**
+     * Rango del nerviosismo de los individuos. fleeDistance: bloques a los que despega si algo se acerca. approachSpeed:
+     * bloques por tick de acercamiento a partir de los cuales despega (cuanto mas nerviosa, menor). takeoffPerSecond: cuantas
+     * veces por segundo despega sin motivo aparente.
+     */
+    public record Nerves(
+            float fleeDistanceMin,
+            float fleeDistanceMax,
+            float approachSpeedMin,
+            float approachSpeedMax,
+            float takeoffMin,
+            float takeoffMax) {
+    }
+
+    /**
+     * Vuelo. altitude: bloques sobre la superficie de abajo que cada individuo prefiere (entre min y max). turn: cada cuantos ticks
+     * cambia de rumbo. flight: cuanto dura un vuelo antes de decidir. orbitChance: probabilidad de que el fin del vuelo sea una orbita
+     * en vez de un aterrizaje; orbitRadius y orbit: radio (bloques) y duracion de esa orbita.
+     */
+    public record Flight(
+            float altitudeMin,
+            float altitudeMax,
+            int turnMin,
+            int turnMax,
+            int flightMin,
+            int flightMax,
+            float orbitChance,
+            float orbitRadiusMin,
+            float orbitRadiusMax,
+            int orbitMin,
+            int orbitMax) {
+    }
+
+    /**
+     * Saltadora (el grillo). jump: alcance, altura y agachada previa de un salto. freezeMin y freezeMax: ticks quieto antes de huir.
+     * chain: la cadena de saltos de la huida. song: el canto. nerves: rango de nerviosismo de los individuos. sneakFactor: cuanto
+     * se achican los radios de huida y de silencio con el jugador agachado. stillIgnoreDistance: un jugador quieto mas lejos que
+     * esto se ignora. group: probabilidad de salir en grupo, tamano maximo y distancia maxima al primero. biomeWeights: probabilidad
+     * (0 a 1) de que un intento de aparicion prospere en cada bioma.
+     */
+    public record Hopper(
+            Jump jump,
+            int freezeMin,
+            int freezeMax,
+            FleeChain chain,
+            Song song,
+            HopperNerves nerves,
+            float sneakFactor,
+            float stillIgnoreDistance,
+            Group group,
+            BiomeWeights biomeWeights,
+            Glide glide,
+            String sounds) {
+    }
+
+    /**
+     * Salto balistico: alcance horizontal y altura en bloques, agachada previa en ticks y gravedad en bloques por tick al cuadrado.
+     * El salto de escalon (un bloque que le corta el paso) sube stepRiseMax como mucho y se pasa del borde entre liftMin y liftMax.
+     */
+    public record Jump(float reachMin, float reachMax, float heightMin, float heightMax, int crouchMin, int crouchMax,
+                       float gravity, float stepRiseMax, float stepLiftMin, float stepLiftMax, float stepReachMin,
+                       float stepReachMax) {
+    }
+
+    /** Huida en cadena: cuantos saltos y cuanto se desvia (radianes) a cada lado de la recta que se aleja del jugador. */
+    public record FleeChain(int jumpsMin, int jumpsMax, float zigzag) {
+    }
+
+    /**
+     * Canto. chance: probabilidad de que un individuo cante (los machos). silenceRadius: se calla con el jugador mas cerca.
+     * pause: ticks que tarda en retomar (y entre un trino y el siguiente). sing: ticks que dura un trino. rainSilence: nivel de lluvia (0 a 1) desde el que no canta.
+     */
+    public record Song(float chance, float silenceRadius, int pauseMin, int pauseMax, int singMin, int singMax,
+                       float rainSilence) {
+    }
+
+    /**
+     * Rango del nerviosismo. fleeDistance: bloques a los que huye de un jugador que se acerca o corre. hops: saltos
+     * espontaneos por segundo.
+     */
+    public record HopperNerves(float fleeDistanceMin, float fleeDistanceMax, float hopsMin, float hopsMax) {
+    }
+
+    /** Juego de sonidos de un saltador: "cricket" o "grasshopper" (los eventos `<nombre>.jump`, `.land` y, si abre alas, `.wings`). */
+    public static final java.util.Set<String> HOPPER_SOUND_SETS = java.util.Set.of("cricket", "grasshopper", "cave_cricket");
+
+    /**
+     * Planeo (opcional; null si la especie no abre alas). chance: fraccion de individuos que planean. minReach: alcance del salto
+     * (bloques) desde el que abre las alas; los saltos mas cortos son brincos. gravityFactor: cuanto de la gravedad queda tras el punto
+     * mas alto (0 a 1). sinkSpeed: velocidad maxima de caida planeando, en bloques por tick.
+     */
+    public record Glide(float chance, float minReach, float gravityFactor, float sinkSpeed) {
+    }
+
+    public record Group(float chance, int max, float radius) {
+    }
+
+    /** Peso de aparicion por bioma: gana la primera entrada que encaja; si ninguna, fallback. */
+    public record BiomeWeights(List<BiomeWeight> entries, float fallback) {
+        public float at(Holder<Biome> biome) {
+            for (int i = 0; i < entries.size(); i++) {
+                BiomeWeight entry = entries.get(i);
+                if (entry.biomes().test(biome)) {
+                    return entry.weight();
+                }
+            }
+            return fallback;
+        }
+    }
+
+    public record BiomeWeight(Predicate<Holder<Biome>> biomes, float weight) {
+    }
+}

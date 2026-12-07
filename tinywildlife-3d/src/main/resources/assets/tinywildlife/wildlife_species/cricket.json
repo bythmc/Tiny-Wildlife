@@ -1,0 +1,270 @@
+{
+  "behavior": "hopper",
+  "anatomy": "cricket",
+  "body_length": 0.22,
+  "prey": true,
+  "biomes": [],
+  "grounds": [
+    "minecraft:grass_block",
+    "minecraft:dirt",
+    "minecraft:coarse_dirt",
+    "minecraft:rooted_dirt",
+    "minecraft:podzol",
+    "minecraft:moss_block"
+  ],
+  "spawn": {
+    "weight": 1.0,
+    "local_radius": 16,
+    "local_cap": 6,
+    "min_spacing": 2.0,
+    "min_distance": 8,
+    "max_distance": 32,
+    "interval_ticks": 120
+  },
+  "activity": {
+    "dawn": 0.5,
+    "day": 0.25,
+    "dusk": 0.8,
+    "night": 1.0,
+    "rain": 0.1
+  },
+  "pace": {
+    "stalk_ticks": [
+      60,
+      240
+    ],
+    "burst_ticks": [
+      20,
+      80
+    ],
+    "pause_ticks": [
+      8,
+      40
+    ],
+    "prowl_speed": 0.02,
+    "dash_speed": 0.045,
+    "flee_speed": 0.2,
+    "alert_radius": 4.0,
+    "panic_radius": 1.5
+  },
+  "climb": {
+    "chance": 0.3,
+    "flee_chance": 0.15,
+    "max_height": 3.0,
+    "ceiling": false,
+    "speed_factor": 0.9,
+    "surfaces": [
+      "#minecraft:base_stone_overworld",
+      "#minecraft:dirt",
+      "#minecraft:logs",
+      "#minecraft:planks",
+      "#minecraft:sand",
+      "#minecraft:stone_bricks",
+      "#forge:cobblestone",
+      "#forge:stone"
+    ],
+    "exclude": [
+      "minecraft:ice",
+      "minecraft:packed_ice",
+      "minecraft:blue_ice",
+      "minecraft:frosted_ice",
+      "#forge:glass"
+    ]
+  },
+  "hopper": {
+    "jump": {
+      "reach": [
+        0.8,
+        1.6
+      ],
+      "height": [
+        0.3,
+        0.7
+      ],
+      "crouch_ticks": [
+        4,
+        6
+      ],
+      "gravity": 0.08,
+      "step": {
+        "max_rise": 1.1,
+        "lift": [
+          0.25,
+          0.45
+        ],
+        "reach": [
+          1.0,
+          1.3
+        ]
+      }
+    },
+    "freeze_ticks": [
+      1,
+      10
+    ],
+    "flee_chain": {
+      "jumps": [
+        2,
+        4
+      ],
+      "zigzag_degrees": 35
+    },
+    "song": {
+      "chance": 0.5,
+      "silence_radius": 4.0,
+      "pause_ticks": [
+        60,
+        160
+      ],
+      "sing_ticks": [
+        40,
+        120
+      ],
+      "rain_silence": 0.3
+    },
+    "nerves": {
+      "flee_distance": [
+        1.5,
+        3.5
+      ],
+      "hops_per_second": [
+        0.02,
+        0.2
+      ]
+    },
+    "player": {
+      "sneak_factor": 0.5,
+      "still_ignore_distance": 1.5
+    },
+    "group": {
+      "chance": 0.35,
+      "max": 3,
+      "radius": 6.0
+    },
+    "biome_weights": {
+      "default": 0.3,
+      "entries": [
+        {
+          "biomes": [
+            "minecraft:desert",
+            "minecraft:snowy_plains",
+            "minecraft:ice_spikes",
+            "minecraft:snowy_taiga",
+            "minecraft:snowy_slopes",
+            "minecraft:frozen_peaks",
+            "minecraft:jagged_peaks",
+            "minecraft:frozen_river",
+            "minecraft:snowy_beach"
+          ],
+          "weight": 0.05
+        },
+        {
+          "biomes": [
+            "minecraft:plains",
+            "minecraft:sunflower_plains",
+            "minecraft:meadow",
+            "#forge:is_plains",
+            "#minecraft:is_savanna"
+          ],
+          "weight": 1.0
+        },
+        {
+          "biomes": [
+            "#minecraft:is_forest"
+          ],
+          "weight": 0.9
+        },
+        {
+          "biomes": [
+            "minecraft:swamp",
+            "minecraft:mangrove_swamp"
+          ],
+          "weight": 0.8
+        }
+      ]
+    },
+    "sounds": "cricket"
+  },
+  "varieties": [
+    {
+      "id": "black",
+      "tint": "#2E2620",
+      "tint_head": "#1F1915",
+      "tint_thorax": "#3C2F25",
+      "tint_abdomen": "#302821",
+      "tint_legs": "#4D3126",
+      "sheen": "#6A7078",
+      "sheen_strength": 0.3,
+      "size": [
+        0.85,
+        1.2
+      ],
+      "weight": 1.0
+    },
+    {
+      "id": "brown",
+      "tint": "#6F4C31",
+      "tint_head": "#443023",
+      "tint_thorax": "#7E522C",
+      "tint_abdomen": "#6D4C31",
+      "tint_legs": "#9D653B",
+      "size": [
+        0.85,
+        1.2
+      ],
+      "weight": 1.0
+    },
+    {
+      "id": "chestnut",
+      "tint": "#A86D3F",
+      "tint_head": "#754B2B",
+      "tint_thorax": "#B47545",
+      "tint_abdomen": "#A56C3E",
+      "tint_legs": "#D28547",
+      "size": [
+        0.85,
+        1.2
+      ],
+      "weight": 0.8
+    },
+    {
+      "id": "gray_brown",
+      "tint": "#958269",
+      "tint_head": "#655646",
+      "tint_thorax": "#9D8B6E",
+      "tint_abdomen": "#907D65",
+      "tint_legs": "#9E8565",
+      "size": [
+        0.85,
+        1.2
+      ],
+      "weight": 0.5
+    },
+    {
+      "id": "reddish",
+      "tint": "#95492C",
+      "tint_head": "#69301D",
+      "tint_thorax": "#A75331",
+      "tint_abdomen": "#95492C",
+      "tint_legs": "#DE6D38",
+      "size": [
+        0.85,
+        1.2
+      ],
+      "weight": 0.4
+    },
+    {
+      "id": "straw",
+      "tint": "#CFAD76",
+      "tint_head": "#84623C",
+      "tint_thorax": "#E1BE87",
+      "tint_abdomen": "#CFAD76",
+      "tint_legs": "#F0CD9B",
+      "size": [
+        0.85,
+        1.2
+      ],
+      "weight": 0.4
+    }
+  ]
+}

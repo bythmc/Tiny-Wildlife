@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="tinywildlife"
+version="0.1.60-grillo-cueva"
+displayName="Tiny Wildlife"
+description='''
+Bichos chicos que viven en el mundo. Por ahora, la araña lobo y la araña cueverina.
+Solo cliente: no hace falta instalarlo en el servidor.
+'''
+displayTest="IGNORE_ALL_VERSION"
+
+[[dependencies.tinywildlife]]
+modId="forge"
+mandatory=true
+versionRange="[47.3.0,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.tinywildlife]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="CLIENT"

@@ -1,0 +1,190 @@
+{
+  "behavior": "flyer",
+  "anatomy": "fly",
+  "body_length": 0.17,
+  "prey": true,
+  "biomes": [],
+  "grounds": [],
+  "spawn": {
+    "weight": 1.0,
+    "local_radius": 16,
+    "local_cap": 6,
+    "min_spacing": 1.5,
+    "min_distance": 8,
+    "max_distance": 32,
+    "interval_ticks": 120
+  },
+  "activity": {
+    "dawn": 0.35,
+    "day": 1.0,
+    "dusk": 0.45,
+    "night": 0.03,
+    "rain": 0.12
+  },
+  "pace": {
+    "stalk_ticks": [
+      60,
+      240
+    ],
+    "burst_ticks": [
+      6,
+      24
+    ],
+    "pause_ticks": [
+      8,
+      40
+    ],
+    "prowl_speed": 0.02,
+    "dash_speed": 0.14,
+    "flee_speed": 0.3,
+    "alert_radius": 4.5,
+    "panic_radius": 1.5
+  },
+  "climb": {
+    "chance": 0.0,
+    "flee_chance": 0.0,
+    "max_height": 0.0,
+    "ceiling": false,
+    "speed_factor": 1.0,
+    "surfaces": [],
+    "exclude": []
+  },
+  "flyer": {
+    "wet_biomes": [
+      "#minecraft:is_jungle",
+      "#minecraft:is_river",
+      "minecraft:swamp",
+      "minecraft:mangrove_swamp"
+    ],
+    "weights": {
+      "dry": 0.35,
+      "wet": 1.0
+    },
+    "warmth": {
+      "cold_below": 0.1,
+      "warm_from": 0.6,
+      "cold_floor": 0.15
+    },
+    "near_water": {
+      "radius": 5,
+      "height": 2,
+      "boost": 1.6
+    },
+    "group": {
+      "chance": 0.4,
+      "max": 3,
+      "radius": 3.0
+    },
+    "nerves": {
+      "flee_distance": [
+        1.5,
+        4.0
+      ],
+      "flee_approach_speed": [
+        0.03,
+        0.12
+      ],
+      "takeoff_per_second": [
+        0.03,
+        0.3
+      ]
+    },
+    "flight": {
+      "altitude": [
+        0.4,
+        2.5
+      ],
+      "turn_ticks": [
+        3,
+        12
+      ],
+      "flight_ticks": [
+        60,
+        260
+      ],
+      "orbit_chance": 0.3,
+      "orbit_radius": [
+        0.4,
+        1.5
+      ],
+      "orbit_ticks": [
+        40,
+        160
+      ]
+    }
+  },
+  "varieties": [
+    {
+      "id": "house_gray",
+      "tint": "#9EA8B2",
+      "tint_head": "#B4B8BC",
+      "tint_thorax": "#8A929A",
+      "tint_abdomen": "#A6ACB2",
+      "tint_legs": "#45494F",
+      "size": [
+        0.8,
+        1.25
+      ],
+      "weight": 1.0
+    },
+    {
+      "id": "blue_black",
+      "tint": "#4D5775",
+      "tint_head": "#7482A0",
+      "tint_thorax": "#5A6A8A",
+      "tint_abdomen": "#2C3350",
+      "tint_legs": "#1E2230",
+      "sheen": "#8A5CC8",
+      "sheen_strength": 0.5,
+      "size": [
+        0.8,
+        1.25
+      ],
+      "weight": 0.6
+    },
+    {
+      "id": "bottle_green",
+      "tint": "#4D9E6B",
+      "tint_head": "#5DB080",
+      "tint_thorax": "#3FA070",
+      "tint_abdomen": "#2F8F5A",
+      "tint_legs": "#1F3A2A",
+      "sheen": "#C8803A",
+      "sheen_strength": 0.7,
+      "size": [
+        0.8,
+        1.25
+      ],
+      "weight": 0.4
+    },
+    {
+      "id": "blue_bottle",
+      "tint": "#3A63B8",
+      "tint_head": "#4F78C8",
+      "tint_thorax": "#3566C0",
+      "tint_abdomen": "#2A4F9E",
+      "tint_legs": "#14203C",
+      "sheen": "#7A4BC0",
+      "sheen_strength": 0.55,
+      "size": [
+        0.8,
+        1.25
+      ],
+      "weight": 0.25
+    },
+    {
+      "id": "flesh_fly",
+      "tint": "#9AA0A6",
+      "tint_head": "#BEC2C6",
+      "tint_thorax": "#7C8288",
+      "tint_abdomen": "#B4B8BC",
+      "tint_legs": "#3C3C40",
+      "abdomen_pattern": "checker",
+      "size": [
+        0.8,
+        1.25
+      ],
+      "weight": 0.35
+    }
+  ]
+}
