@@ -11,6 +11,7 @@ import com.tinywildlife.creature.CricketAnatomy;
 import com.tinywildlife.creature.FlyAnatomy;
 import com.tinywildlife.creature.GrasshopperAnatomy;
 import com.tinywildlife.creature.InsectAnatomy;
+import com.tinywildlife.creature.MothAnatomy;
 import com.tinywildlife.population.CreatureManager;
 import java.util.Arrays;
 import java.util.List;
@@ -40,6 +41,8 @@ public final class InsectRenderer {
     private static final float GRASSHOPPER_CULL_MARGIN = 1.9f;
     /** Mariposa: media envergadura de la morfo (3.6 / 2 S) mas las antenas; desde el centro del torax. */
     private static final float BUTTERFLY_CULL_MARGIN = 2.2f;
+    /** Polilla: media envergadura del atlas (4.6 / 2 S) y la cola de la luna; desde el centro del torax. */
+    private static final float MOTH_CULL_MARGIN = 2.8f;
     /** Por cada visible: x, y, z del cuerpo dibujado (relativos a la camara), distancia, y x, y, z logicos (para la sombra). */
     private static final int STRIDE = 7;
     private static final int INITIAL_CAPACITY = 64;
@@ -74,6 +77,10 @@ public final class InsectRenderer {
 
     public static InsectRenderer forButterflies() {
         return new InsectRenderer(Behavior.BUTTERFLY, new ButterflyModel(), ButterflyAnatomy.SPEC, BUTTERFLY_CULL_MARGIN);
+    }
+
+    public static InsectRenderer forMoths() {
+        return new InsectRenderer(Behavior.MOTH, new MothModel(), MothAnatomy.SPEC, MOTH_CULL_MARGIN);
     }
 
     public static InsectRenderer forGrasshoppers() {

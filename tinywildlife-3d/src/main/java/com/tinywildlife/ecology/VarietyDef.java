@@ -16,7 +16,13 @@ public record VarietyDef(
         float weight,
         Predicate<Holder<Biome>> biomes,
         Predicate<BlockState> grounds,
-        Look look) {
+        Look look,
+        SpeciesDef.Activity activity) {
+
+    /** Actividad propia de la variedad (campo opcional "activity"; la polilla esfinge es crepuscular); null = la de la especie. */
+    public SpeciesDef.Activity activityOr(SpeciesDef.Activity species) {
+        return activity != null ? activity : species;
+    }
 
     /**
      * Aspecto extra (solo la mosca). head, thorax, abdomen y legs: tinte propio de cada zona (null = el tinte base de la variedad).
@@ -29,11 +35,11 @@ public record VarietyDef(
 
     public VarietyDef(String id, float red, float green, float blue, float sizeMin, float sizeMax, float weight,
                       Predicate<Holder<Biome>> biomes, Predicate<BlockState> grounds) {
-        this(id, red, green, blue, sizeMin, sizeMax, weight, biomes, grounds, null);
+        this(id, red, green, blue, sizeMin, sizeMax, weight, biomes, grounds, null, null);
     }
 
     /** La misma variedad con otro color (el de un individuo que toma el tinte del suelo). */
     public VarietyDef withTint(float red, float green, float blue) {
-        return new VarietyDef(id, red, green, blue, sizeMin, sizeMax, weight, biomes, grounds, look);
+        return new VarietyDef(id, red, green, blue, sizeMin, sizeMax, weight, biomes, grounds, look, activity);
     }
 }

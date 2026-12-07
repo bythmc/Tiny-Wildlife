@@ -32,6 +32,9 @@ public final class Anatomies {
         if (ButterflyAnatomy.NAME.equals(name)) {
             return ButterflyAnatomy.BASE;
         }
+        if (MothAnatomy.NAME.equals(name)) {
+            return MothAnatomy.BASE;
+        }
         if (CaveCricketAnatomy.NAME.equals(name)) {
             return CaveCricketAnatomy.BASE;
         }

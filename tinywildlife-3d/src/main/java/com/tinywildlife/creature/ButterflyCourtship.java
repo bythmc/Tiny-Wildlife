@@ -37,6 +37,11 @@ public final class ButterflyCourtship {
     }
 
     /** Una vez por tick, despues de reconstruir la grilla. Cada checkTicks de la especie, intenta armar parejas. */
+    /** La grilla del tick (la polilla la usa para el tope por fuente de luz). */
+    static SpatialGrid grid() {
+        return grid;
+    }
+
     public static void tick(List<Creature> creatures, SpatialGrid current, Level level) {
         grid = current;
         clock++;
@@ -54,6 +59,10 @@ public final class ButterflyCourtship {
                 continue;
             }
             SpeciesDef.Courtship rules = c.species.butterfly().courtship();
+            if (rules == null) {
+                // La polilla reusa ButterflyState pero no corteja.
+                continue;
+            }
             if ((clock + c.serial) % rules.checkTicks() != 0 || !free(c, s, rules)) {
                 continue;
             }

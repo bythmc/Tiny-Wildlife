@@ -117,7 +117,7 @@ public final class CreatureManager {
 
         for (int i = creatures.size() - 1; i >= 0; i--) {
             Creature c = creatures.get(i);
-            float activity = c.species.activity().at(dayTime, rain);
+            float activity = c.variety.activityOr(c.species.activity()).at(dayTime, rain);
             Brains.tick(c, current, sense, activity, probe, lattice);
 
             // En 3D: una arana en una torre alta tambien se suelta cuando queda lejos.

@@ -1,0 +1,156 @@
+{
+  "behavior": "moth",
+  "anatomy": "moth",
+  "body_length": 0.16,
+  "biomes": [],
+  "grounds": [],
+  "spawn": {
+    "weight": 1.0,
+    "local_radius": 24,
+    "local_cap": 6,
+    "min_spacing": 1.5,
+    "min_distance": 8,
+    "max_distance": 40,
+    "interval_ticks": 120
+  },
+  "activity": {"dawn": 0.6, "day": 0.0, "dusk": 1.0, "night": 1.0, "rain": 0.2},
+  "pace": {
+    "stalk_ticks": [60, 240],
+    "burst_ticks": [6, 24],
+    "pause_ticks": [8, 40],
+    "prowl_speed": 0.02,
+    "dash_speed": 0.1,
+    "flee_speed": 0.12,
+    "alert_radius": 4.0,
+    "panic_radius": 1.8
+  },
+  "climb": {
+    "chance": 0.0,
+    "flee_chance": 0.0,
+    "max_height": 0.0,
+    "ceiling": false,
+    "speed_factor": 1.0,
+    "surfaces": [],
+    "exclude": []
+  },
+  "butterfly": {
+    "flight": {
+      "turn_max": 0.3,
+      "speed_smoothing": 0.15,
+      "zigzag_ticks": [3, 10],
+      "zigzag": 0.55,
+      "pulse": 0.12,
+      "collision_turn": [0.8, 1.6],
+      "flee_speed_factor": 1.8,
+      "flee_zigzag": 0.9,
+      "flee_ticks": [40, 80]
+    },
+    "wings": {
+      "up": 1.0,
+      "down": -0.5,
+      "downstroke": 0.42,
+      "glide": 0.5,
+      "rest": -0.45,
+      "bask": 0.05,
+      "outer_lag": 0.12,
+      "hind_lag": 0.08,
+      "amplitude_jitter": 0.08,
+      "asymmetry": 0.03,
+      "sweep": 0.2,
+      "freq_smoothing": 0.2,
+      "feed_freq": 0.35,
+      "feed_amplitude": 0.5
+    },
+    "diet": {
+      "flowers": ["#minecraft:small_flowers", "#minecraft:tall_flowers"],
+      "fruit": ["minecraft:melon"],
+      "feed_ticks": [40, 120],
+      "fruit_feed_ticks": [40, 120],
+      "samples": 16,
+      "memory": 3,
+      "radius": 10
+    },
+    "alert_run_radius": 6.0,
+    "varieties": {
+      "grey_sand": {"span": 2.2, "cruise": 0.05, "altitude": [0.8, 2.5], "flap_hz": [9, 13], "glide": 0.05},
+      "grey_forest": {"span": 2.2, "cruise": 0.05, "altitude": [0.8, 2.5], "flap_hz": [9, 13], "glide": 0.05},
+      "grey_taiga": {"span": 2.2, "cruise": 0.05, "altitude": [0.8, 2.5], "flap_hz": [9, 13], "glide": 0.05},
+      "hawk": {"span": 2.6, "cruise": 0.075, "altitude": [0.6, 2.0], "flap_hz": [16, 22], "glide": 0.0},
+      "tiger": {"span": 3.0, "cruise": 0.05, "altitude": [0.8, 2.5], "flap_hz": [7, 10], "glide": 0.15},
+      "luna": {"span": 4.2, "cruise": 0.04, "altitude": [1.5, 4.0], "flap_hz": [3, 5], "glide": 0.45},
+      "atlas": {"span": 4.6, "cruise": 0.04, "altitude": [1.5, 4.5], "flap_hz": [3, 5], "glide": 0.45}
+    }
+  },
+  "moth": {
+    "light": {
+      "check_ticks": 5,
+      "probe_distance": 2,
+      "min_level": 4,
+      "orbit_level": 12,
+      "attract": 0.6,
+      "attract_no_diet": 0.8,
+      "range": 16
+    },
+    "orbit": {
+      "angle": [1.05, 1.57],
+      "tighten_ticks": 200,
+      "radius": [0.4, 1.2],
+      "below": 0.3,
+      "ticks": [200, 600],
+      "cooldown_ticks": [100, 200],
+      "max_per_source": 6,
+      "source_radius": 2.0,
+      "rest_chance": 0.004,
+      "rest_ticks": [60, 200],
+      "panic_factor": 0.5,
+      "alert_factor": 0.6
+    },
+    "flash": {"ticks": [12, 20], "fore_up": 0.9, "fore_back": 0.4},
+    "varieties": {
+      "grey_sand": {"rest_pose": "roof", "body_girth": 1.0, "diet": "flowers", "proboscis": 0.3},
+      "grey_forest": {"rest_pose": "roof", "body_girth": 1.0, "diet": "flowers", "proboscis": 0.3},
+      "grey_taiga": {"rest_pose": "roof", "body_girth": 1.0, "diet": "flowers", "proboscis": 0.3},
+      "hawk": {"rest_pose": "roof", "body_girth": 1.15, "diet": "flowers", "proboscis": 0.7, "hover": true},
+      "tiger": {"rest_pose": "roof", "body_girth": 1.15, "diet": "flowers", "proboscis": 0.3, "flash": true},
+      "luna": {"rest_pose": "flat", "body_girth": 1.1, "diet": "none", "proboscis": 0.0},
+      "atlas": {"rest_pose": "flat", "body_girth": 1.25, "diet": "none", "proboscis": 0.0}
+    }
+  },
+  "varieties": [
+    {
+      "id": "grey_sand", "tint": "#CDBA94", "size": [0.88, 1.12], "weight": 1.0,
+      "biomes": ["minecraft:desert", "minecraft:badlands", "minecraft:eroded_badlands", "minecraft:wooded_badlands"],
+      "activity": {"dawn": 0.1, "day": 0.0, "dusk": 0.6, "night": 1.0, "rain": 0.2}
+    },
+    {
+      "id": "grey_forest", "tint": "#A29C94", "size": [0.88, 1.12], "weight": 1.0,
+      "biomes": ["minecraft:forest", "minecraft:birch_forest", "minecraft:plains", "minecraft:savanna", "minecraft:swamp"],
+      "activity": {"dawn": 0.1, "day": 0.0, "dusk": 0.6, "night": 1.0, "rain": 0.2}
+    },
+    {
+      "id": "grey_taiga", "tint": "#7A6856", "size": [0.88, 1.12], "weight": 1.0,
+      "biomes": ["minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "minecraft:windswept_hills", "minecraft:grove"],
+      "activity": {"dawn": 0.1, "day": 0.0, "dusk": 0.6, "night": 1.0, "rain": 0.2}
+    },
+    {
+      "id": "hawk", "tint": "#7A6A58", "size": [0.88, 1.12], "weight": 0.7,
+      "biomes": ["minecraft:plains", "minecraft:meadow", "minecraft:savanna", "minecraft:flower_forest", "minecraft:sunflower_plains", "minecraft:sparse_jungle"],
+      "activity": {"dawn": 0.6, "day": 0.0, "dusk": 1.0, "night": 0.5, "rain": 0.2}
+    },
+    {
+      "id": "tiger", "tint": "#5E4030", "size": [0.88, 1.12], "weight": 0.6,
+      "biomes": ["minecraft:forest", "minecraft:birch_forest", "minecraft:dark_forest", "minecraft:taiga", "minecraft:windswept_hills", "minecraft:grove"],
+      "activity": {"dawn": 0.1, "day": 0.0, "dusk": 0.6, "night": 1.0, "rain": 0.2}
+    },
+    {
+      "id": "luna", "tint": "#E6EED6", "size": [0.88, 1.12], "weight": 0.35,
+      "biomes": ["minecraft:forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dark_forest"],
+      "activity": {"dawn": 0.1, "day": 0.0, "dusk": 0.6, "night": 1.0, "rain": 0.2}
+    },
+    {
+      "id": "atlas", "tint": "#A85A34", "size": [0.88, 1.12], "weight": 0.35,
+      "biomes": ["minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle"],
+      "activity": {"dawn": 0.1, "day": 0.0, "dusk": 0.6, "night": 1.0, "rain": 0.2}
+    }
+  ]
+}

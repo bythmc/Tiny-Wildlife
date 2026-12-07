@@ -69,6 +69,7 @@ final class SpawnDirector {
     private final FlyerSpawner flyers = new FlyerSpawner(this);
     private final HopperSpawner hoppers = new HopperSpawner(this);
     private final ButterflySpawner butterflies = new ButterflySpawner(this);
+    private final MothSpawner moths = new MothSpawner(this);
     /** Variedad que pidio el comando summon (null fuera del comando o sin variedad). */
     private VarietyDef forcedVariety;
     private int cooldown = INITIAL_COOLDOWN_TICKS;
@@ -118,6 +119,8 @@ final class SpawnDirector {
             groundMiss = false;
             boolean placed = cave
                     ? caves.tryNatural(manager, level, player, sense, species)
+                    : species.moth() != null
+                            ? moths.tryNatural(manager, level, player, sense, species, activity)
                     : species.butterfly() != null
                             ? butterflies.tryNatural(manager, level, player, sense, species, activity)
                     : species.flyer() != null

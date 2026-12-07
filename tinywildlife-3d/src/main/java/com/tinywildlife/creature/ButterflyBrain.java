@@ -258,7 +258,7 @@ public final class ButterflyBrain {
         s.warmth = Mth.clamp(s.warmth, 0f, 1f);
     }
 
-    private static boolean threatened(Creature c, ButterflyState s, SpeciesDef.Butterfly b, PlayerSense player, float dist) {
+    static boolean threatened(Creature c, ButterflyState s, SpeciesDef.Butterfly b, PlayerSense player, float dist) {
         float crouch = player.crouching ? CROUCH_FACTOR : 1f;
         float panic = c.species.pace().panicRadius() / s.boldness * crouch;
         if (dist < panic) {
@@ -272,7 +272,7 @@ public final class ButterflyBrain {
     }
 
     /** Lejos o fuera del cono de vision del jugador (sin rayo: alcanza para irse de a poco). */
-    private static boolean hidden(Creature c, PlayerSense player) {
+    static boolean hidden(Creature c, PlayerSense player) {
         double dx = c.x - player.x;
         double dz = c.z - player.z;
         double d = Math.sqrt(dx * dx + dz * dz);
@@ -604,7 +604,7 @@ public final class ButterflyBrain {
         return false;
     }
 
-    private static boolean solidAt(Level level, double x, double y, double z) {
+    static boolean solidAt(Level level, double x, double y, double z) {
         CURSOR.set(x, y, z);
         BlockState state = level.getBlockState(CURSOR);
         if (!state.getFluidState().isEmpty()) {
@@ -614,13 +614,13 @@ public final class ButterflyBrain {
     }
 
     /** Altura objetivo sobre el suelo: la preferida del individuo, con un vaiven lento de ruido. */
-    private static float altitude(Creature c, ButterflyState s) {
+    static float altitude(Creature c, ButterflyState s) {
         float t = Mth.clamp(s.altitudePref + ALTITUDE_WANDER * Noise.smooth(c.noiseSeed + 77L, c.age * ALTITUDE_RATE), 0f, 1f);
         return Mth.lerp(t, s.v.altitudeMin(), s.v.altitudeMax());
     }
 
     /** Vuela hacia el destino frenando al llegar; true cuando ya esta encima (y se posa). */
-    private static boolean approach(Creature c, ButterflyState s, SpeciesDef.Butterfly b, Level level) {
+    static boolean approach(Creature c, ButterflyState s, SpeciesDef.Butterfly b, Level level) {
         float stance = stance(c);
         double gx = s.tx + Surfaces.NX[s.targetNormal] * stance;
         double gy = s.ty + Surfaces.NY[s.targetNormal] * stance;
@@ -658,12 +658,12 @@ public final class ButterflyBrain {
 
     // ---------------------------------------------------------------- posarse
 
-    private static float stance(Creature c) {
+    static float stance(Creature c) {
         return c.species.anatomy().stanceHeight() * c.size;
     }
 
     /** Se posa en el punto de contacto (x, y, z) de la cara con esa normal: el centro del cuerpo queda a su altura de posada. */
-    private static void perch(Creature c, ButterflyState s, double x, double y, double z, int normal) {
+    static void perch(Creature c, ButterflyState s, double x, double y, double z, int normal) {
         float stance = stance(c);
         c.x = x + Surfaces.NX[normal] * stance;
         c.y = y + Surfaces.NY[normal] * stance;
@@ -685,7 +685,7 @@ public final class ButterflyBrain {
         s.groundY = normal == Surfaces.UP ? y : s.groundY;
     }
 
-    private static void takeOff(Creature c, ButterflyState s) {
+    static void takeOff(Creature c, ButterflyState s) {
         if (!s.perched) {
             return;
         }
@@ -716,7 +716,7 @@ public final class ButterflyBrain {
     // ---------------------------------------------------------------- busquedas (sin cache, con getBlockState)
 
     /** SEEK: muestras al azar en el radio contra la dieta; se queda con la mas cercana que no este en la memoria. */
-    private static boolean findFood(Creature c, ButterflyState s, SpeciesDef.Butterfly b, Level level) {
+    static boolean findFood(Creature c, ButterflyState s, SpeciesDef.Butterfly b, Level level) {
         SpeciesDef.Diet diet = b.diet();
         double bestSq = Double.MAX_VALUE;
         boolean found = false;
@@ -758,7 +758,7 @@ public final class ButterflyBrain {
         return found;
     }
 
-    private static boolean targetStillFood(ButterflyState s, SpeciesDef.Butterfly b, Level level) {
+    static boolean targetStillFood(ButterflyState s, SpeciesDef.Butterfly b, Level level) {
         SCAN.set(s.tx, s.ty - 0.01, s.tz);
         BlockState state = level.getBlockState(SCAN);
         return s.v.fruit() ? b.diet().fruit().test(state) : b.diet().flowers().test(state);
@@ -849,7 +849,7 @@ public final class ButterflyBrain {
     }
 
     /** Refugio: un bloque al azar a 8 en 3D que sea hoja, tronco o tenga techo; se posa en una cara libre (cualquiera). */
-    private static void findCover(Creature c, ButterflyState s, Level level) {
+    static void findCover(Creature c, ButterflyState s, Level level) {
         int x = Mth.floor(c.x) + c.rng.nextInt(2 * ROOST_RADIUS + 1) - ROOST_RADIUS;
         int y = Mth.floor(c.y) + c.rng.nextInt(2 * ROOST_RADIUS + 1) - ROOST_RADIUS;
         int z = Mth.floor(c.z) + c.rng.nextInt(2 * ROOST_RADIUS + 1) - ROOST_RADIUS;
@@ -898,7 +898,7 @@ public final class ButterflyBrain {
         return false;
     }
 
-    private static void setFaceTarget(Creature c, ButterflyState s, int x, int y, int z, int normal) {
+    static void setFaceTarget(Creature c, ButterflyState s, int x, int y, int z, int normal) {
         // Punto de contacto sobre la cara, con un corrimiento al azar dentro de ella.
         float u = (c.rng.nextFloat() - 0.5f) * 0.6f;
         float w = (c.rng.nextFloat() - 0.5f) * 0.6f;
@@ -942,7 +942,7 @@ public final class ButterflyBrain {
         return false;
     }
 
-    private static void remember(ButterflyState s, double x, double y, double z) {
+    static void remember(ButterflyState s, double x, double y, double z) {
         if (s.memory.length == 0) {
             return;
         }
@@ -950,7 +950,7 @@ public final class ButterflyBrain {
         s.memoryNext = (s.memoryNext + 1) % s.memory.length;
     }
 
-    private static int driftTicks(Creature c, ButterflyState s) {
+    static int driftTicks(Creature c, ButterflyState s) {
         return Math.round((DRIFT_MIN + c.rng.nextInt(DRIFT_EXTRA)) * s.restlessness);
     }
 
@@ -998,7 +998,7 @@ public final class ButterflyBrain {
     }
 
     /** El abdomen cuelga con inclinacion leve que sube en la bajada del ala (F2). */
-    private static void posture(Creature c, ButterflyState s, SpeciesDef.Butterfly b) {
+    static void posture(Creature c, ButterflyState s, SpeciesDef.Butterfly b) {
         float frac = (float) (s.wingPhase - Math.floor(s.wingPhase));
         float down = b.wings().downstroke();
         float bump = frac < down ? 4f * (frac / down) * (1f - frac / down) : 0f;

@@ -7,6 +7,9 @@
 - F4: `ButterflyCourtship` (helice, max 2 pares, 2do macho), `ButterflySpawner`, `summon butterfly <variedad> [cantidad]`.
 - Archivos comunes tocados: SpeciesDef, SpeciesLoader, Behavior, Brains, Anatomies, Creature, SpatialGrid.collect, CreatureManager, SpawnDirector, InsectRenderer, ClientHooks, WildlifeCommand, lang.
 
+### Corregido en 0.1.62
+- Las hojas traen la ventral SIN espejar (IoU 0.98 tal cual): `arte.py` la espejaba siempre y el vientre salia deformado. Ahora elige por IoU de mascaras; `butterfly.png` regenerado.
+
 ### Decisiones (criterio de autonomia)
 | Tema | Pedido | Hecho | Por que |
 |---|---|---|---|

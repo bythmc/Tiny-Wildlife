@@ -32,6 +32,7 @@ public record SpeciesDef(
         Flyer flyer,
         Hopper hopper,
         Butterfly butterfly,
+        Moth moth,
         boolean prey,
         List<VarietyDef> varieties) {
 
@@ -90,6 +91,45 @@ public record SpeciesDef(
      */
     public record ButterflyVariety(float span, float cruise, float altitudeMin, float altitudeMax, float flapMin, float flapMax,
                                    float glide, boolean fruit, float minTemperature) {
+    }
+
+    /**
+     * Polilla (behavior moth; null en el resto). Lleva tambien butterfly (vuelo, alas, dieta y tabla de variedades) con warmth y
+     * courtship en null: son nocturnas y no cortejan. light: atraccion por gradiente de luz de bloque; orbit: vuelo transversal
+     * alrededor de la fuente; flash: destello del tigre; varieties: lo propio de cada variedad.
+     */
+    public record Moth(MothLight light, MothOrbit orbit, Flash flash, java.util.Map<String, MothVariety> varieties) {
+    }
+
+    /**
+     * Cada checkTicks mira la luz de bloque a probeDistance en las 6 direcciones. Con luz actual >= minLevel y un vecino mas
+     * brillante, mezcla el rumbo hacia el con attract (attractNoDiet en las que no comen); con >= orbitLevel pasa a orbitar.
+     * range: tope de distancia desde el punto donde empezo a seguir la luz.
+     */
+    public record MothLight(int checkTicks, int probeDistance, int minLevel, int orbitLevel, float attract, float attractNoDiet,
+                            float range) {
+    }
+
+    /**
+     * Orbita: el angulo entre el rumbo y la direccion a la fuente baja de angleStart a angleEnd (rad) en tighten ticks; radio final
+     * radiusMin..radiusMax; vuela below bloques por debajo de la fuente. Dura ticksMin..ticksMax; luego cooldown sin volver.
+     * maxPerSource polillas por fuente (a sourceRadius). restChance por tick de posarse cerca (restMin..restMax ticks).
+     * panicFactor y alertFactor: deslumbradas, reaccionan mas tarde.
+     */
+    public record MothOrbit(float angleStart, float angleEnd, int tighten, float radiusMin, float radiusMax, float below,
+                            int ticksMin, int ticksMax, int cooldownMin, int cooldownMax, int maxPerSource, float sourceRadius,
+                            float restChance, int restMin, int restMax, float panicFactor, float alertFactor) {
+    }
+
+    /** Destello del tigre al asustarse: ticksMin..ticksMax con las delanteras arriba (foreUp rad) y barridas atras (foreBack rad). */
+    public record Flash(int ticksMin, int ticksMax, float foreUp, float foreBack) {
+    }
+
+    /**
+     * Variedad de polilla: flatRest (alas planas posada; si no, en techo), girth (grosor del cuerpo), eats (busca flores),
+     * hover (come suspendida, aleteo vibrado), proboscis (largo en S; 0 sin), flash (destello al huir).
+     */
+    public record MothVariety(boolean flatRest, float girth, boolean eats, boolean hover, float proboscis, boolean flash) {
     }
 
     public record Spawn(

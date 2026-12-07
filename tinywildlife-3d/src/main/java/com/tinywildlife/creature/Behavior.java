@@ -13,7 +13,9 @@ public enum Behavior {
     /** Insecto saltador de suelo y paredes rugosas: posado, camina, salta y, de noche, canta (grillo). */
     HOPPER("hopper"),
     /** Mariposa: vuelo con aleteo y planeo, flores, sol, charcos, refugio y cortejo en espiral. */
-    BUTTERFLY("butterfly");
+    BUTTERFLY("butterfly"),
+    /** Polilla: vuelo nocturno atraido por la luz (gradiente), orbita alrededor de la fuente, flores (esfinge suspendida), reposo. */
+    MOTH("moth");
 
     private final String id;
 

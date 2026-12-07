@@ -46,6 +46,8 @@ public final class Creature {
     public final HopperState hopState;
     /** Vuelo, alas, calor y cortejo de la mariposa; solo esa especie (null en el resto). */
     public final ButterflyState butterfly;
+    /** Luz, orbita, destello y pose de la polilla; solo esa especie (null en el resto). Vuela con butterfly. */
+    public final MothState moth;
 
     public double x;
     public double y;
@@ -186,9 +188,10 @@ public final class Creature {
         this.hop = species.hopper() == null ? null : HopperTraits.roll(species.hopper(), rng);
         this.hopState = species.hopper() == null ? null : new HopperState();
         this.butterfly = species.butterfly() == null ? null : new ButterflyState(species, variety, rng);
+        this.moth = species.moth() == null ? null : new MothState(species, variety);
 
         if (species.behavior() != Behavior.FLYER && species.behavior() != Behavior.HOPPER
-                && species.behavior() != Behavior.BUTTERFLY) {
+                && species.behavior() != Behavior.BUTTERFLY && species.behavior() != Behavior.MOTH) {
             // La marcha de las aranas lee cuatro pares de patas: la mosca y el grillo (tres pares) no la usan.
             gait.reset(this);
         }

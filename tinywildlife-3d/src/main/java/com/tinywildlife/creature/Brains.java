@@ -18,6 +18,7 @@ public final class Brains {
             case FLYER -> FlyBrain.start(c);
             case HOPPER -> HopperBrain.start(c);
             case BUTTERFLY -> ButterflyBrain.start(c);
+            case MOTH -> MothBrain.start(c);
         }
     }
 
@@ -35,6 +36,7 @@ public final class Brains {
             case FLYER -> FlyBrain.tick(c, level, player, activity, probe, lattice);
             case HOPPER -> HopperBrain.tick(c, level, player, activity, probe, lattice);
             case BUTTERFLY -> ButterflyBrain.tick(c, level, player, activity, probe, lattice);
+            case MOTH -> MothBrain.tick(c, level, player, activity, probe, lattice);
         }
     }
 }

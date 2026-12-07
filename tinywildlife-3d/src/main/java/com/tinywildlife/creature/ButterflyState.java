@@ -120,7 +120,8 @@ public final class ButterflyState {
         this.boldness = TRAIT_MIN + TRAIT_RANGE * rng.nextFloat();
         this.restlessness = TRAIT_MIN + TRAIT_RANGE * rng.nextFloat();
         this.altitudePref = rng.nextFloat();
-        this.warmth = Mth.lerp(rng.nextFloat(), b.warmth().spawnMin(), b.warmth().spawnMax());
+        // La polilla no lleva calor (warmth null): queda siempre lista para volar.
+        this.warmth = b.warmth() == null ? 1f : Mth.lerp(rng.nextFloat(), b.warmth().spawnMin(), b.warmth().spawnMax());
         this.memory = new long[b.diet().memory()];
         java.util.Arrays.fill(memory, Long.MIN_VALUE);
         this.baseHz = Mth.lerp(rng.nextFloat(), v.flapMin(), v.flapMax()) * flapFactor;

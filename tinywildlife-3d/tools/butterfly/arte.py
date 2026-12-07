@@ -172,10 +172,16 @@ def procesar_hoja(ruta):
     opaco = erosionar(~fondo(rgb))
     cajas = separar(opaco)
     recortes = [(rgb[y0:y1, x0:x1], opaco[y0:y1, x0:x1]) for (y0, y1, x0, x1) in cajas]
-    # Ventrales: base a la izquierda en la hoja; espejadas quedan en el marco de la dorsal (base a la derecha).
+    # Ventrales: el prompt pide la base a la izquierda, pero la IA no siempre lo respeta. Se espeja solo si asi coincide mejor
+    # con la silueta dorsal (IoU de las mascaras en la caja de la dorsal).
     for i in (2, 3):
         c, m = recortes[i]
-        recortes[i] = (c[:, ::-1], m[:, ::-1])
+        h, w = recortes[i - 2][1].shape
+        tal = np.asarray(Image.fromarray(m.astype(np.uint8) * 255).resize((w, h), Image.NEAREST)) > 127
+        esp = tal[:, ::-1]
+        dor = recortes[i - 2][1]
+        if (esp & dor).sum() / max(1, (esp | dor).sum()) > (tal & dor).sum() / max(1, (tal | dor).sum()):
+            recortes[i] = (c[:, ::-1], m[:, ::-1])
     largo, _ = borde_de_ataque(recortes[0][1])
     factor = BORDE_ATAQUE / largo
     # Si un ala no entra en la celda, se achica toda la hoja con el mismo factor (y se avisa).
